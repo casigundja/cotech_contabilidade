@@ -1,6 +1,6 @@
 @extends('layouts.public')
-@section('title', 'Serviços Especializados para MEI | Cotech Contabilidade')
-@section('description', 'Assessoria completa para MEI: abertura, regularização de DAS em atraso, Declaração Anual DASN-SIMEI, parcelamento e migração segura de MEI para Microempresa (ME).')
+@section('title', 'MEI e Simples Nacional | Cotech Contabilidade')
+@section('description', 'Assessoria completa para MEI e Simples Nacional: abertura, regularização de DAS, DASN-SIMEI, controle do teto de R$ 81 mil (regra dos 20%) e migração segura para Microempresa (ME).')
 
 @section('content')
 <div class="cbr-page">
@@ -10,7 +10,7 @@
             <nav class="cbr-breadcrumb" aria-label="Navegação estrutural">
                 <a href="/servicos">Serviços</a>
                 <span class="sep">></span>
-                <span class="current">Serviços para MEI</span>
+                <span class="current">MEI e Simples Nacional</span>
             </nav>
         </div>
     </div>
@@ -18,7 +18,7 @@
     <!-- HERO SECTION & DIAGNÓSTICO MEI -->
     <div class="cbr-hero-section">
         <div class="cbr-hero-container">
-            <h1 class="cbr-main-title">Serviços Especializados para MEI<span class="dot-cyan">.</span></h1>
+            <h1 class="cbr-main-title">MEI e Simples Nacional<span class="dot-cyan">.</span></h1>
             <p class="cbr-lead-p">Atendimento sob medida para o Microempreendedor Individual: abertura correta, regularização de pendências, entrega da DASN-SIMEI, parcelamento de débitos e transição planejada para Microempresa (ME).</p>
             <p class="cbr-lead-p">Simule abaixo sua guia DAS-MEI e verifique se seu faturamento está próximo do limite anual de R$ 81.000,00.</p>
         </div>
@@ -186,12 +186,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
         let status = 'Dentro do limite anual (R$ 81.000)';
         let rec = 'Mantenha suas guias DAS e DASN-SIMEI em dia.';
-        if (anual > 81000) {
-            status = 'Acima do teto MEI — Desenquadramento necessário';
-            rec = 'Recomendamos migração planejada de MEI para ME com a Cotech para evitar multas retroativas.';
+        if (anual > 97200) {
+            status = 'Excesso acima de 20% (> R$ 97.200) — Desenquadramento retroativo';
+            rec = 'Pela LC 123/2006, exceder 20% obriga migração retroativa a janeiro do ano corrente no Simples Nacional. Fale urgente com a Cotech.';
+        } else if (anual > 81000) {
+            status = 'Excesso até 20% (R$ 81 mil a R$ 97,2 mil) — Migração para ME';
+            rec = 'Recolha o DAS complementar sobre o excesso e planeje o desenquadramento para ME a partir de 1º de janeiro do próximo ano.';
         } else if (anual >= 65000) {
             status = 'Atenção: acima de 80% do limite MEI';
-            rec = 'Planeje sua transição para Microempresa (ME) antes de estourar o teto de R$ 81 mil.';
+            rec = 'Planeje sua transição para Microempresa (ME) no Simples Nacional antes de ultrapassar R$ 81 mil.';
         }
 
         document.getElementById('mei-res-das').textContent = fmt(das);

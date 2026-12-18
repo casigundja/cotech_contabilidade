@@ -105,8 +105,8 @@
                             <strong id="cbr-res-cert">R$ 179,00</strong>
                         </div>
                         <div class="cbr-res-item highlight-free">
-                            <span>Honorários Contábeis Cotech:</span>
-                            <strong>R$ 0,00 (100% GRÁTIS)</strong>
+                            <span>Honorários de Abertura Cotech:</span>
+                            <strong>Conforme plano contábil</strong>
                         </div>
                         <div class="cbr-res-item highlight-total">
                             <span>Total de Taxas Governamentais:</span>
@@ -188,7 +188,7 @@
             </div>
 
             <div>
-                <a href="/orcamento?servico=abrir-cnpj" class="cbr-btn-cyan">Abra sua empresa grátis</a>
+                <a href="/orcamento?servico=abrir-cnpj" class="cbr-btn-cyan">Solicitar abertura de empresa ↗</a>
             </div>
         </div>
     </section>

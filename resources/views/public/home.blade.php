@@ -76,11 +76,11 @@
                 Cuidar de <span class="highlight-blue">notas fiscais</span> e <span class="highlight-blue">impostos</span> nunca foi tão fácil.
             </h2>
             <p class="cotech-hero-subtitle">
-                Abertura de CNPJ grátis e plataforma disponível 24h, com planos a partir de R$ 195/mês.
+                Abertura de CNPJ simplificada e plataforma digital 24h, com acompanhamento contábil consultivo sob medida para sua empresa.
             </p>
             <div class="cotech-hero-actions">
-                <a class="cotech-btn-cyan" href="/calculadora-de-custo-para-tirar-cnpj">Abrir CNPJ grátis</a>
-                <a class="cotech-btn-outline-blue" href="{{ \App\Support\Company::whatsapp() ?: '/orcamento' }}" target="_blank" rel="noopener">Tirar dúvidas com contador</a>
+                <a class="cotech-btn-cyan" href="/servicos/abertura-e-regularizacao-de-empresas">Abrir ou regularizar empresa</a>
+                <a class="cotech-btn-outline-blue" href="{{ \App\Support\Company::whatsapp() ?: '/orcamento' }}" target="_blank" rel="noopener">Falar com um contador</a>
             </div>
             <div class="cotech-hero-stats">
                 <div class="cotech-stat-item first">

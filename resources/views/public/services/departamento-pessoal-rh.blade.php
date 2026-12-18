@@ -1,5 +1,5 @@
 @extends('layouts.public')
-@section('title', 'Departamento Pessoal e RH para Empresas | Cotech Contabilidade')
+@section('title', 'Folha de Pagamento e Departamento Pessoal | Cotech Contabilidade')
 @section('description', 'Gestão completa de folha de pagamento, admissões, rescisões, férias, 13º salário, eSocial e FGTS Digital com pontualidade e segurança trabalhista.')
 
 @section('content')
@@ -10,7 +10,7 @@
             <nav class="cbr-breadcrumb" aria-label="Navegação estrutural">
                 <a href="/servicos">Serviços</a>
                 <span class="sep">></span>
-                <span class="current">Departamento Pessoal / RH</span>
+                <span class="current">Folha de Pagamento e Departamento Pessoal</span>
             </nav>
         </div>
     </div>
@@ -19,7 +19,7 @@
     <div class="rpa-hero-section">
         <div class="container">
             <div class="rpa-header-wrap">
-                <h1 class="rpa-title">Departamento Pessoal e RH<span class="dot-cyan">.</span></h1>
+                <h1 class="rpa-title">Folha de Pagamento e Departamento Pessoal<span class="dot-cyan">.</span></h1>
                 <p class="rpa-subtitle">Simule o custo real de folha de pagamento e encargos da sua equipe e veja como a Cotech mantém sua empresa 100% em dia com o eSocial e FGTS Digital.</p>
             </div>
 
@@ -105,7 +105,8 @@
                                 <ul class="rpa-res-list">
                                     <li><span>Folha, Holerites e Pró-labore:</span> <strong style="color: #059669;">Incluso</strong></li>
                                     <li><span>Transmissão eSocial + DCTFWeb:</span> <strong style="color: #059669;">Incluso</strong></li>
-                                    <li><span>Guias FGTS Digital e DARF INSS:</span> <strong style="color: #059669;">No Portal do Cliente</strong></li>
+                                    <li><span>Guias FGTS Digital (dia 20) e DARF INSS:</span> <strong style="color: #059669;">No Portal do Cliente</strong></li>
+                                    <li><span>Eventos SST (S-2210 / S-2220 / S-2240):</span> <strong style="color: #059669;">Acompanhamento eSocial</strong></li>
                                     <li><span>Admissões, Férias e Rescisões:</span> <strong style="color: #059669;">Suporte completo</strong></li>
                                 </ul>
                             </div>

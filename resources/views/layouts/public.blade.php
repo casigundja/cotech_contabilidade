@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#162238">
 <title>@yield('title', 'Cotech — O futuro em suas mãos')</title>
 <meta name="description" content="@yield('description', 'Contabilidade, consultoria e soluções para o crescimento do seu negócio. Conheça a Cotech e solicite uma proposta.')">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=23"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=23"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=23"><link rel="shortcut icon" href="/favicon.ico?v=23"><link rel="stylesheet" href="/css/site.css?v=23"><link rel="stylesheet" href="/css/public.css?v=23"><script src="/js/site.js?v=23" defer></script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=24"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=24"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=24"><link rel="shortcut icon" href="/favicon.ico?v=24"><link rel="stylesheet" href="/css/site.css?v=24"><link rel="stylesheet" href="/css/public.css?v=24"><script src="/js/site.js?v=24" defer></script>
 </head>
 <body class="public-site">
 <a class="skip" href="#main">Ir para o conteúdo</a><div class="scroll-progress" aria-hidden="true"></div>
@@ -74,9 +74,9 @@
                 <h3 class="footer-col-title">SEGURANÇA</h3>
                 <ul class="footer-links-list">
                     <li><a href="#crc">Registro no CRC</a></li>
-                    <li><a href="/pagina/privacidade">Política de privacidade</a></li>
+                    <li><a href="/pagina/privacidade">Política de privacidade (LGPD)</a></li>
+                    <li><a href="/pagina/termos-de-uso">Termos de uso e simuladores</a></li>
                     <li><a href="/servicos#faq">Perguntas frequentes</a></li>
-                    <li><a href="/pagina/privacidade">DPN-Certificado Digital</a></li>
                 </ul>
 
                 <div class="footer-seals-column">

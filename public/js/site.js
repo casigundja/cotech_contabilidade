@@ -110,3 +110,17 @@ document.querySelectorAll('input[data-mask="cpfcnpj"]').forEach(input => {
     }
   });
 });
+
+// Aviso discreto de Cookies Essenciais e LGPD (Lei 13.709/2018)
+if (document.body.classList.contains('public-site') && !localStorage.getItem('cotech_lgpd_ack')) {
+  const bar = document.createElement('div');
+  bar.setAttribute('role', 'region');
+  bar.setAttribute('aria-label', 'Aviso de privacidade e cookies');
+  bar.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:45;max-width:420px;background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.28);font-size:12.5px;line-height:1.5;border:1px solid rgba(255,255,255,.12)';
+  bar.innerHTML = '<div style="margin-bottom:10px">Utilizamos apenas cookies essenciais para segurança e funcionamento dos formulários, em conformidade com a <strong>LGPD</strong>. Consulte nossa <a href="/pagina/privacidade" style="color:#00dfc4;text-decoration:underline">Política de Privacidade</a> e <a href="/pagina/termos-de-uso" style="color:#00dfc4;text-decoration:underline">Termos de Uso</a>.</div><button type="button" id="cotech-lgpd-ok" style="padding:7px 14px;font-size:12px;border-radius:999px;background:#00dfc4;color:#0f172a;border:0;font-weight:700;cursor:pointer">Entendi</button>';
+  document.body.appendChild(bar);
+  bar.querySelector('#cotech-lgpd-ok')?.addEventListener('click', () => {
+    localStorage.setItem('cotech_lgpd_ack', '1');
+    bar.remove();
+  });
+}

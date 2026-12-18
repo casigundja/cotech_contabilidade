@@ -237,6 +237,7 @@ class PlatformTest extends TestCase
             '/servicos/consultoria-tributaria-e-financeira',
             '/servicos/servicos-para-mei',
             '/servicos/abertura-de-cnpj',
+            '/pagina/termos-de-uso',
         ] as $path) {
             $this->get($path)->assertOk();
         }

@@ -1,6 +1,6 @@
 @extends('layouts.public')
-@section('title', 'Serviços Contábeis para Pessoa Física, IRPF e Autônomos | Cotech')
-@section('description', 'Declaração de Imposto de Renda (IRPF), Carnê-Leão, regularização de CPF, ganho de capital e planejamento de transição de Pessoa Física para PJ com a Cotech.')
+@section('title', 'Imposto de Renda Pessoa Física e Jurídica (IRPF e IRPJ) | Cotech')
+@section('description', 'Declaração de Imposto de Renda Pessoa Física (IRPF) e apuração de Imposto de Renda Pessoa Jurídica (IRPJ), Carnê-Leão, regularização de CPF, ganho de capital e malha fina.')
 
 @section('content')
 <div class="crt-page">
@@ -10,7 +10,7 @@
             <nav class="cbr-breadcrumb" aria-label="Navegação estrutural">
                 <a href="/servicos">Serviços</a>
                 <span class="sep">></span>
-                <span class="current">Serviços para Pessoa Física</span>
+                <span class="current">Imposto de Renda Pessoa Física e Jurídica</span>
             </nav>
         </div>
     </div>
@@ -19,8 +19,8 @@
     <section class="crt-hero-banner-section">
         <div class="crt-hero-banner">
             <div class="crt-hero-content">
-                <h1>Serviços Contábeis para Pessoa Física e Autônomos<span class="dot-cyan">.</span></h1>
-                <p>Cuide do seu patrimônio com tranquilidade: Declaração de Imposto de Renda (IRPF), Carnê-Leão mensal, regularização de CPF, apuração de ganho de capital e estudo para migrar de PF para PJ.</p>
+                <h1>Imposto de Renda Pessoa Física e Jurídica<span class="dot-cyan">.</span></h1>
+                <p>Elaboração completa da Declaração de IRPF, apuração trimestral/mensal de IRPJ e CSLL (Lucro Presumido e Lucro Real), Carnê-Leão, ganho de capital e prevenção contra malha fina.</p>
             </div>
             <div class="crt-hero-img-wrap">
                 <img src="/images/fernando.png" alt="Fernando Kiosa - CEO da Cotech Contabilidade" class="crt-hero-img" width="380" height="270">
@@ -43,10 +43,10 @@
                     <div class="crt-group">
                         <label for="pf-perfil" class="crt-label">Qual é a sua principal fonte de renda?</label>
                         <select id="pf-perfil" class="crt-select">
-                            <option value="autonomo" selected>Profissional autônomo / liberal (Carnê-Leão / RPA)</option>
-                            <option value="clt">Assalariado CLT com rendas extras ou investimentos</option>
-                            <option value="socio">Sócio de empresa (Pró-labore + Distribuição de Lucros)</option>
-                            <option value="aluguel">Rendimentos de aluguéis / imóveis</option>
+                            <option value="autonomo" selected>IRPF — Profissional autônomo / liberal (Carnê-Leão / RPA)</option>
+                            <option value="clt">IRPF — Assalariado CLT / Investimentos / Aluguéis</option>
+                            <option value="irpj_servicos">IRPJ — Empresa de Serviços (Lucro Presumido 32%)</option>
+                            <option value="irpj_comercio">IRPJ — Empresa de Comércio (Lucro Presumido 8%)</option>
                         </select>
                     </div>
 
@@ -241,21 +241,38 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     btn?.addEventListener('click', function() {
+        const perfil = document.getElementById('pf-perfil')?.value || 'autonomo';
         const renda = parseMoney(inRenda.value) || 10000;
         const desp = parseMoney(inDesp.value) || 0;
         const dep = (parseInt(selDep.value, 10) || 0) * 189.59;
-        const deducoes = Math.max(desp + dep, 564.80);
-        const irMensal = Math.max(0, calcIrpf(Math.max(0, renda - deducoes)));
-        const pjMensal = renda * 0.06;
-        const econAnual = Math.max(0, (irMensal - pjMensal) * 12);
 
-        document.getElementById('pf-res-renda').textContent = fmt(renda);
-        document.getElementById('pf-res-ded').textContent = fmt(deducoes);
-        document.getElementById('pf-res-ir').textContent = fmt(irMensal) + ' /mês';
-        document.getElementById('pf-res-anual').textContent = fmt(irMensal * 12);
-        document.getElementById('pf-res-pj').textContent = fmt(pjMensal) + ' /mês';
-        document.getElementById('pf-res-est').textContent = renda >= 6000 ? 'Migração PF → PJ recomendada' : 'Otimização via Carnê-Leão / IRPF';
-        document.getElementById('pf-res-econ').textContent = fmt(econAnual) + ' /ano';
+        if (perfil.startsWith('irpj_')) {
+            const presuncao = perfil === 'irpj_comercio' ? 0.08 : 0.32;
+            const baseIrpj = renda * presuncao;
+            const irpjBase = baseIrpj * 0.15;
+            const adicional = Math.max(0, baseIrpj - 20000) * 0.10;
+            const csll = (renda * (perfil === 'irpj_comercio' ? 0.12 : 0.32)) * 0.09;
+            const totalIrpj = irpjBase + adicional + csll;
+            document.getElementById('pf-res-renda').textContent = fmt(renda);
+            document.getElementById('pf-res-ded').textContent = `Base presumida: ${fmt(baseIrpj)} (${(presuncao * 100).toFixed(0)}%)`;
+            document.getElementById('pf-res-ir').textContent = fmt(totalIrpj) + ' /mês';
+            document.getElementById('pf-res-anual').textContent = fmt(totalIrpj * 12);
+            document.getElementById('pf-res-pj').textContent = fmt(renda * 0.06) + ' /mês (ref. Simples)';
+            document.getElementById('pf-res-est').textContent = adicional > 0 ? 'Atenção: incide adicional de 10% de IRPJ (> R$ 20 mil/mês)' : 'Revisão IRPJ/CSLL + ECF';
+            document.getElementById('pf-res-econ').textContent = fmt(Math.max(0, (totalIrpj - renda * 0.06) * 12)) + ' /ano';
+        } else {
+            const deducoes = Math.max(desp + dep, 564.80);
+            const irMensal = Math.max(0, calcIrpf(Math.max(0, renda - deducoes)));
+            const pjMensal = renda * 0.06;
+            const econAnual = Math.max(0, (irMensal - pjMensal) * 12);
+            document.getElementById('pf-res-renda').textContent = fmt(renda);
+            document.getElementById('pf-res-ded').textContent = fmt(deducoes);
+            document.getElementById('pf-res-ir').textContent = fmt(irMensal) + ' /mês';
+            document.getElementById('pf-res-anual').textContent = fmt(irMensal * 12);
+            document.getElementById('pf-res-pj').textContent = fmt(pjMensal) + ' /mês';
+            document.getElementById('pf-res-est').textContent = renda >= 6000 ? 'Avaliar migração PF → PJ' : 'Otimização via Carnê-Leão / IRPF';
+            document.getElementById('pf-res-econ').textContent = fmt(econAnual) + ' /ano';
+        }
 
         results.classList.add('show');
         results.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

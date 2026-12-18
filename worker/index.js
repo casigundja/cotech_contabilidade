@@ -362,6 +362,17 @@ app.get("/servicos/servicos-para-meia", (c) =>
     c.redirect("/servicos/servicos-para-mei", 301),
 );
 
+const FALLBACK_PAGES = {
+    "termos-de-uso": {
+        id: 99,
+        title: "Termos de Uso e Responsabilidade Técnica",
+        summary: "Condições de uso da plataforma, simuladores contábeis e limites de responsabilidade conforme normas do CFC.",
+        body: "1. Caráter informativo dos simuladores: todas as calculadoras, simuladores tributários, consultores de CNAE e diagnósticos exibidos neste site têm finalidade estritamente informativa e educativa. Os valores apresentados são estimativas baseadas na legislação vigente e não substituem a análise individualizada nem o parecer formal de um contador habilitado.\n\n2. Relação profissional e contrato: a navegação no site ou o envio de solicitação de proposta não constitui vínculo de responsabilidade técnica contábil. A assunção de responsabilidade técnica perante o CRC, Receita Federal, Estados e Municípios ocorre exclusivamente após a assinatura do Contrato de Prestação de Serviços Contábeis (conforme Resolução CFC).\n\n3. Ética profissional: a Cotech Contabilidade atua em estrita observância à NBC PG 01 (Código de Ética Profissional do Contador), prezando pelo sigilo, transparência e conformidade legal.\n\n4. Proteção de dados: o tratamento de dados pessoais segue a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), conforme detalhado na nossa Política de Privacidade.",
+        seo_title: "Termos de Uso e Responsabilidade Técnica | Cotech Contabilidade",
+        meta_description: "Termos de uso, caráter informativo dos simuladores contábeis e conformidade com NBC PG 01 (CFC) e LGPD."
+    }
+};
+
 const SERVICE_RICH_TEMPLATES = {
     "contabilidade-empresarial": svcContabilidadeEmpresarialTemplate,
     "abertura-e-regularizacao-de-empresas": svcAberturaRegularizacaoTemplate,
@@ -390,6 +401,10 @@ for (const [path, type] of [
         } catch (_) {}
         if (!item && type === "service" && FALLBACK_SERVICES[slug]) {
             item = FALLBACK_SERVICES[slug];
+            isFallback = true;
+        }
+        if (!item && type === "page" && FALLBACK_PAGES[slug]) {
+            item = FALLBACK_PAGES[slug];
             isFallback = true;
         }
         requireRow(item);

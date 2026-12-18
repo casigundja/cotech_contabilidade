@@ -1,6 +1,6 @@
 @extends('layouts.public')
-@section('title', 'Consultoria Tributária e Financeira Estratégica | Cotech Contabilidade')
-@section('description', 'Planejamento tributário para redução legal de impostos, recuperação de créditos, estruturação de fluxo de caixa e relatórios gerenciais para o crescimento da sua empresa.')
+@section('title', 'Consultoria Financeira e Empresarial | Cotech Contabilidade')
+@section('description', 'Consultoria financeira e empresarial: fluxo de caixa, DRE gerencial, formação de preços, ponto de equilíbrio e indicadores de rentabilidade para decisões seguras.')
 
 @section('content')
 <div class="cfr-page">
@@ -10,7 +10,7 @@
             <nav class="cbr-breadcrumb" aria-label="Navegação estrutural">
                 <a href="/servicos">Serviços</a>
                 <span class="sep">></span>
-                <span class="current">Consultoria Tributária e Financeira</span>
+                <span class="current">Consultoria Financeira e Empresarial</span>
             </nav>
         </div>
     </div>
@@ -18,7 +18,7 @@
     <!-- 01. HERO & FORM -->
     <div class="cfr-hero-section">
         <div class="cfr-hero-container">
-            <h1 class="cfr-main-title">Consultoria Tributária e Financeira</h1>
+            <h1 class="cfr-main-title">Consultoria Financeira e Empresarial</h1>
             <p class="cfr-lead-p">Transforme seus números em decisões estratégicas. Identificamos oportunidades reais de economia fiscal dentro da lei, recuperação de créditos e organização financeira para ampliar sua rentabilidade.</p>
             <p class="cfr-sublead">Faça um diagnóstico rápido de potencial de economia tributária abaixo:</p>
         </div>

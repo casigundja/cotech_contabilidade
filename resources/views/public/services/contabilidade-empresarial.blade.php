@@ -107,8 +107,13 @@ document.addEventListener('DOMContentLoaded', function() {
     inFat?.addEventListener('input', e => { e.target.value = fmt((parseFloat(e.target.value.replace(/\D/g, '') || '0')) / 100); });
     btn?.addEventListener('click', function() {
         const reg = selReg.value;
+        const obrigMap = {
+            'Simples Nacional': 'Obrigações legais: PGDAS-D mensal, DEFIS anual, escrituração contábil regular (Balanço + DRE) para respaldar distribuição de lucros.',
+            'Lucro Presumido': 'Obrigações legais: EFD-Contribuições, EFD-Reinf, DCTFWeb, ECD e ECF anuais, além de balancetes e DRE trimestrais/mensais.',
+            'Lucro Real': 'Obrigações legais: Balancetes mensais obrigatórios, LALUR/LACS, SPED Contábil e Fiscal completo e auditoria preventiva.'
+        };
         document.getElementById('ce-res-plano').textContent = reg === 'Lucro Real' ? 'Contabilidade Corporativa (Lucro Real)' : `Contabilidade Consultiva (${reg})`;
-        document.getElementById('ce-res-desc').textContent = `Inclui escrituração completa, balancete, DRE, apuração de tributos e acompanhamento dedicado para ${reg}.`;
+        document.getElementById('ce-res-desc').textContent = obrigMap[reg] || '';
         document.getElementById('ce-cta').href = `/orcamento?servico=contabilidade-empresarial&regime=${encodeURIComponent(reg)}`;
         res.classList.add('show');
         res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

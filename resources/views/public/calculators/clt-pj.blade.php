@@ -118,7 +118,7 @@
                                 <li><span>Imposto Simples Nacional (6% Fator R):</span> <span id="res-pj-imposto" class="text-danger">- R$ 549,00</span></li>
                                 <li><span>INSS Pró-labore (11% s/ salário mín.):</span> <span id="res-pj-inss" class="text-danger">- R$ 167,00</span></li>
                                 <li><span>Contabilidade Cotech Completa:</span> <span class="text-danger">- R$ 195,00</span></li>
-                                <li><span>Honorários de Abertura:</span> <strong class="text-green">R$ 0,00 (GRÁTIS)</strong></li>
+                                <li><span>Acompanhamento de Abertura:</span> <strong class="text-green">Consultivo Cotech</strong></li>
                                 <li style="border-top: 1px dashed #a7f3d0; padding-top: 8px; font-weight: 700; color: #065f46;">
                                     <span>Ganho Líquido Extra no Bolso:</span>
                                     <strong id="res-pj-vantagem" style="color: #059669;">+ R$ 770,00 /mês</strong>
@@ -128,7 +128,7 @@
                     </div>
 
                     <div style="text-align: center; margin-top: 20px;">
-                        <a id="cpj-cta-link" href="/orcamento?servico=transicao-pj" class="cbr-btn-cyan">Falar com Consultor Contábil e Abrir CNPJ Grátis ↗</a>
+                        <a id="cpj-cta-link" href="/orcamento?servico=transicao-pj" class="cbr-btn-cyan">Falar com Consultor Contábil sobre Transição PJ ↗</a>
                     </div>
                 </div>
             </div>
