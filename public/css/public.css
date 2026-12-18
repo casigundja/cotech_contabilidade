@@ -2193,11 +2193,12 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(238, 0, 59, 0.08);
+  background: transparent;
   color: var(--accent);
-  border: 1px solid rgba(238, 0, 59, 0.16);
-  padding: 6px 14px;
-  border-radius: 999px;
+  border: none;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
   font-size: 10.5px;
   letter-spacing: 1.4px;
   font-weight: 750;
@@ -2211,7 +2212,7 @@
   height: 6px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 3px rgba(238, 0, 59, 0.2);
+  box-shadow: none;
 }
 
 .about-copy h2 {
