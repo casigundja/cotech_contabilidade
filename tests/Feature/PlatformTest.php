@@ -157,4 +157,134 @@ class PlatformTest extends TestCase
         $this->post('/orcamento',$this->payload())->assertStatus(429);
         $this->assertDatabaseCount('leads',5);
     }
+
+    public function test_calculators_courses_redirects_sitemap_and_security_headers(): void
+    {
+        foreach ([
+            '/calculadora-de-custo-para-tirar-cnpj',
+            '/calculadora-clt-pj',
+            '/calculadora-fator-r',
+            '/calculadora-rpa-autonomo',
+            '/calculadora-reforma-tributaria',
+            '/cursos',
+        ] as $path) {
+            $response = $this->get($path)->assertOk();
+            $response->assertHeader('X-Content-Type-Options', 'nosniff');
+            $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+            $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+            $response->assertHeader('Permissions-Policy');
+        }
+
+        $this->get('/calculadoras')->assertRedirect('/calculadora-de-custo-para-tirar-cnpj')->assertStatus(301);
+        $this->get('/servicos/servicos-para-meia')->assertRedirect('/servicos/servicos-para-mei')->assertStatus(301);
+
+        $sitemap = $this->get('/sitemap.xml')->assertOk()->getContent();
+        $this->assertStringContainsString('/calculadora-clt-pj', $sitemap);
+        $this->assertStringContainsString('/cursos', $sitemap);
+    }
+
+    public function test_calculator_prefills_quote_form_by_service_slug(): void
+    {
+        $service = Content::where('slug', 'abertura-de-cnpj')->firstOrFail();
+        $this->get('/orcamento?servico=abrir-cnpj&faturamento=20000&fator=30.0')
+            ->assertOk()
+            ->assertSee('value="'.$service->id.'" selected', false)
+            ->assertSee('Faturamento mensal informado: R$ 20000');
+    }
+
+    public function test_admin_can_reset_user_password_and_non_admin_cannot(): void
+    {
+        $target = $this->user('editor');
+        $this->actingAs($this->user('attendant'))
+            ->post('/admin/usuarios/'.$target->id.'/senha', ['password' => 'NovaSenhaSegura123!'])
+            ->assertForbidden();
+
+        $this->actingAs($this->user('admin'))
+            ->post('/admin/usuarios/'.$target->id.'/senha', ['password' => 'NovaSenhaSegura123!'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue(Hash::check('NovaSenhaSegura123!', $target->fresh()->password));
+    }
+
+    public function test_content_allows_ends_at_without_published_at_and_dashboard_handles_empty_dates(): void
+    {
+        $this->actingAs($this->user('admin'));
+        $this->get('/admin?from=&to=')->assertOk();
+
+        $this->post('/admin/conteudos', [
+            'type' => 'post',
+            'title' => 'Aviso temporário',
+            'slug' => 'aviso-temporario',
+            'sort' => 0,
+            'active' => 1,
+            'ends_at' => now()->addDays(5)->format('Y-m-d\TH:i'),
+        ])->assertRedirect('/admin/conteudos?type=post')->assertSessionHasNoErrors();
+    }
+
+    public function test_accounting_tools_and_qualification_triage(): void
+    {
+        Queue::fake();
+        foreach (['/trocar-de-contador', '/consulta-cnae', '/calendario-fiscal'] as $path) {
+            $this->get($path)->assertOk();
+        }
+        $sitemap = $this->get('/sitemap.xml')->assertOk()->getContent();
+        $this->assertStringContainsString('/trocar-de-contador', $sitemap);
+        $this->assertStringContainsString('/consulta-cnae', $sitemap);
+        $this->assertStringContainsString('/calendario-fiscal', $sitemap);
+
+        $this->post('/orcamento', $this->payload() + [
+            'tax_regime' => 'Simples Nacional',
+            'revenue_range' => 'De R$ 15.000 a R$ 50.000',
+            'employees_count' => '1 a 5 colaboradores',
+        ])->assertRedirect('/orcamento')->assertSessionHasNoErrors();
+
+        $lead = Lead::firstOrFail();
+        $this->assertSame('Simples Nacional', $lead->attribution['tax_regime']);
+        $this->actingAs($this->user('admin'))
+            ->get('/admin/leads/'.$lead->id)
+            ->assertOk()
+            ->assertSee('Perfil Contábil (Triagem)')
+            ->assertSee('De R$ 15.000 a R$ 50.000');
+    }
+
+    public function test_client_portal_document_upload_login_and_tenant_isolation(): void
+    {
+        Storage::fake('local');
+        $admin = $this->user('admin');
+        $customerA = Customer::create(['name' => 'Empresa Alpha', 'phone' => '11999990001', 'email' => 'alpha@example.test', 'type' => 'company']);
+        $customerB = Customer::create(['name' => 'Empresa Beta', 'phone' => '11999990002', 'email' => 'beta@example.test', 'type' => 'company']);
+
+        $this->actingAs($admin)
+            ->post('/admin/clientes/'.$customerA->id.'/portal', [
+                'name' => 'Sócio Alpha',
+                'email' => 'portal-alpha@example.test',
+                'password' => 'SenhaPortalForte123!',
+            ])->assertSessionHasNoErrors();
+
+        $this->actingAs($admin)
+            ->post('/admin/clientes/'.$customerA->id.'/documentos', [
+                'category' => 'Guia DAS / DARF',
+                'title' => 'Guia DAS 12/2026',
+                'competence' => '12/2026',
+                'due_date' => '2026-12-20',
+                'status' => 'Disponível',
+                'file' => UploadedFile::fake()->create('das-12-2026.pdf', 30, 'application/pdf'),
+            ])->assertSessionHasNoErrors();
+
+        $doc = \App\Models\CustomerDocument::firstOrFail();
+        Storage::disk('local')->assertExists($doc->path);
+
+        // Logout admin e login como cliente A
+        $this->post('/logout');
+        $this->post('/login', ['email' => 'portal-alpha@example.test', 'password' => 'SenhaPortalForte123!'])
+            ->assertRedirect('/portal');
+
+        $this->get('/portal')->assertOk()->assertSee('Guia DAS 12/2026');
+        $this->get('/admin/leads')->assertForbidden();
+        $this->get('/portal/documentos/'.$doc->id)->assertOk()->assertDownload('das-12-2026.pdf');
+
+        // Isolamento multi-tenant: cliente B não pode baixar guia do cliente A
+        $clientB = User::factory()->create(['role' => 'client', 'customer_id' => $customerB->id]);
+        $this->actingAs($clientB)->get('/portal/documentos/'.$doc->id)->assertForbidden();
+    }
 }

@@ -48,6 +48,9 @@ import {
     rpaTemplate,
     reformaTemplate,
     coursesTemplate,
+    switchAccountantTemplate,
+    cnaeLookupTemplate,
+    taxCalendarTemplate,
 } from "./calculator-templates.js";
 
 const app = new Hono();
@@ -101,6 +104,7 @@ app.use("*", async (c, next) => {
     c.header("X-Content-Type-Options", "nosniff");
     c.header("X-Frame-Options", "SAMEORIGIN");
     c.header("Referrer-Policy", "strict-origin-when-cross-origin");
+    c.header("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     c.header("Cache-Control", "no-store");
     if (/^\/(css|js|images)\//.test(c.req.path))
         return c.env.ASSETS.fetch(c.req.raw);
@@ -264,7 +268,7 @@ app.get("/blog", async (c) => {
 const FALLBACK_SERVICES = {
     "abertura-e-regularizacao-de-empresas": {
         id: 18,
-        title: "🏢 Abertura e regularização de empresas",
+        title: "Abertura e regularização de empresas",
         summary: "Abertura ágil de empresas, regularização cadastral, emissão de alvarás e alterações contratuais sem burocracia.",
         body: "Cuidamos de todas as etapas burocráticas para formalizar ou regularizar o seu negócio junto aos órgãos públicos (Receita Federal, Junta Comercial, Prefeitura e órgãos de classe). Realizamos desde a consulta de viabilidade de endereço e nome empresarial até a obtenção de alvarás, licenças e regularização de pendências cadastrais ou fiscais. Conte com a orientação da Cotech para iniciar suas atividades com segurança jurídica e no melhor regime tributário.",
         image: "/images/cotech-abrir-empresa.jpg",
@@ -282,7 +286,7 @@ const FALLBACK_SERVICES = {
     },
     "consultoria-tributaria-e-financeira": {
         id: 20,
-        title: "💰 Consultoria tributária e financeira",
+        title: "Consultoria tributária e financeira",
         summary: "Planejamento tributário estratégico, redução legal de impostos, fluxo de caixa e gestão financeira para o seu crescimento.",
         body: "Transforme seus números em decisões estratégicas. Nossa consultoria tributária analisa as particularidades do seu faturamento para identificar oportunidades de economia fiscal dentro da lei, recuperação de créditos e prevenção de riscos. Na gestão financeira, apoiamos a estruturação de fluxo de caixa, precificação de serviços e produtos e relatórios gerenciais para potencializar a rentabilidade do seu negócio.",
         image: "/images/planejamento.jpeg",
@@ -291,7 +295,7 @@ const FALLBACK_SERVICES = {
     },
     "departamento-pessoal-rh": {
         id: 21,
-        title: "👥 Departamento pessoal / RH",
+        title: "Departamento pessoal / RH",
         summary: "Gestão completa de folha de pagamento, admissões, rescisões, eSocial e cumprimento rigoroso das rotinas trabalhistas.",
         body: "Tenha tranquilidade na gestão da sua equipe. Cuidamos de todo o processamento de folha de pagamento, cálculo de férias, 13º salário, rescisões, benefícios e pró-labore dos sócios. Mantemos sua empresa em total conformidade com o eSocial, FGTS Digital e a legislação trabalhista vigente, evitando passivos e garantindo uma relação saudável com seus colaboradores.",
         image: "/images/contadores.jpeg",
@@ -300,7 +304,7 @@ const FALLBACK_SERVICES = {
     },
     "servicos-para-pessoa-fisica": {
         id: 22,
-        title: "👤 Serviços para pessoa física",
+        title: "Serviços para pessoa física",
         summary: "Declaração de Imposto de Renda (IRPF), regularização de CPF, apuração de ganho de capital e assessoria para profissionais autônomos.",
         body: "Suporte especializado para cuidar do seu patrimônio pessoal. Elaboramos e transmitimos a sua Declaração de Ajuste Anual do IRPF com foco na dedução correta e na prevenção de malha fina. Atendemos também autônomos e profissionais liberais com a emissão do Carnê-Leão, cálculo do recolhimento mensal obrigatório e planejamento para transição de PF para PJ quando mais vantajoso.",
         image: "/images/contabilidade.jpeg",
@@ -309,7 +313,7 @@ const FALLBACK_SERVICES = {
     },
     "servicos-para-mei": {
         id: 23,
-        title: "🧾 Serviços para MEIA",
+        title: "Serviços para MEI",
         summary: "Abertura, regularização do DASN-SIMEI, parcelamento de débitos, desenquadramento para ME e assessoria mensal para microempreendedores.",
         body: "Atendimento sob medida para o Microempreendedor Individual (MEI). Apoiamos a formalização do MEI, emissão de guias DAS mensais, entrega da Declaração Anual (DASN-SIMEI) e parcelamento de pendências fiscais. E quando o seu faturamento ultrapassar o limite ou você precisar contratar mais colaboradores, realizamos a transição segura e planejada de MEI para Microempresa (ME).",
         image: "/images/cotech-abrir-empresa.jpg",
@@ -330,20 +334,25 @@ for (const [path, type] of [
     app.get(path, async (c) => {
         const sql = db(c);
         let item = null;
+        let isFallback = false;
         try {
             const rows = await sql`SELECT * FROM cotech.contents WHERE type=${type} AND slug=${c.req.param("slug")} AND ${published(sql)}`;
             item = rows[0] || null;
         } catch (_) {}
         if (!item && type === "service" && FALLBACK_SERVICES[c.req.param("slug")]) {
             item = FALLBACK_SERVICES[c.req.param("slug")];
+            isFallback = true;
         }
         requireRow(item);
+        const quoteHref = isFallback
+            ? `/orcamento?servico=${encodeURIComponent(c.req.param("slug"))}`
+            : `/orcamento?service=${item.id}`;
         return c.html(
             layout(
                 c,
                 item.seo_title || item.title,
                 pageHead(item.title, item.summary) +
-                    `<section class="section"><div class="container detail-layout"><article>${item.image ? `<img class="detail-image" src="${esc(item.image)}" alt="${esc(item.title)}">` : ""}<div class="prose">${esc(item.body)}</div>${type === "service" ? `<div class="actions"><a class="button" href="/orcamento?service=${item.id}">Quero uma proposta ↗</a></div>` : ""}</article><aside class="detail-aside"><h3>Seu negócio merece uma boa conversa.</h3><a href="/orcamento">Fale com nossa equipe ↗</a></aside></div></section>`,
+                    `<section class="section"><div class="container detail-layout"><article>${item.image ? `<img class="detail-image" src="${esc(item.image)}" alt="${esc(item.title)}">` : ""}<div class="prose">${esc(item.body)}</div>${type === "service" ? `<div class="actions"><a class="button" href="${quoteHref}">Quero uma proposta ↗</a></div>` : ""}</article><aside class="detail-aside"><h3>Seu negócio merece uma boa conversa.</h3><a href="/orcamento">Fale com nossa equipe ↗</a></aside></div></section>`,
                 false,
                 item.meta_description || item.summary,
             ),
@@ -418,6 +427,39 @@ app.get("/cursos", (c) =>
         ),
     ),
 );
+app.get("/trocar-de-contador", (c) =>
+    c.html(
+        layout(
+            c,
+            "Trocar de Contador Sem Burocracia | Cotech Contabilidade",
+            switchAccountantTemplate(c),
+            false,
+            "Migre sua contabilidade para a Cotech sem dor de cabeça. Cuidamos da transferência de documentos, balancete, eSocial e procuração e-CAC.",
+        ),
+    ),
+);
+app.get("/consulta-cnae", (c) =>
+    c.html(
+        layout(
+            c,
+            "Consultor de CNAE e Enquadramento Tributário | Cotech Contabilidade",
+            cnaeLookupTemplate(c),
+            false,
+            "Pesquise seu CNAE e descubra se sua atividade permite MEI, qual o Anexo do Simples Nacional, alíquota inicial e se está sujeita ao Fator R.",
+        ),
+    ),
+);
+app.get("/calendario-fiscal", (c) =>
+    c.html(
+        layout(
+            c,
+            "Calendário de Obrigações Fiscais e Contábeis | Cotech Contabilidade",
+            taxCalendarTemplate(c),
+            false,
+            "Acompanhe os prazos mensais e anuais de DAS, FGTS Digital, eSocial, DCTFWeb, DARF, IRPF e DASN-SIMEI.",
+        ),
+    ),
+);
 app.get("/sitemap.xml", async (c) => {
     const sql = db(c),
         rows =
@@ -433,6 +475,9 @@ app.get("/sitemap.xml", async (c) => {
         "/calculadora-rpa-autonomo",
         "/calculadora-reforma-tributaria",
         "/cursos",
+        "/trocar-de-contador",
+        "/consulta-cnae",
+        "/calendario-fiscal",
         ...rows.map(
             (x) =>
                 ({ service: "/servicos/", post: "/blog/", page: "/pagina/" })[
@@ -455,14 +500,14 @@ app.get("/orcamento", async (c) => {
     return c.html(
         quote(
             c,
-            await sql`SELECT id,title FROM cotech.contents WHERE type='service' AND ${published(sql)} ORDER BY sort,id`,
+            await sql`SELECT id,title,slug FROM cotech.contents WHERE type='service' AND ${published(sql)} ORDER BY sort,id`,
         ),
     );
 });
 app.post("/orcamento", async (c) => {
     const sql = db(c),
         data = body(c);
-    await rateLimit(sql, "quote:" + c.req.header("cf-connecting-ip"));
+    await rateLimit(sql, "quote:" + (c.req.header("cf-connecting-ip") || c.req.header("x-forwarded-for") || "local"));
     const lead = {
         name: text(data, "name", { required: true, max: 150 }),
         phone: text(data, "phone", { required: true, min: 8, max: 30 }),
@@ -503,8 +548,14 @@ app.post("/orcamento", async (c) => {
     if (attachments.length > 5) fail(422, "Envie no máximo cinco arquivos.");
     const files = [];
     for (const file of attachments) files.push(await checkFile(file));
+    const qualification = {
+        ...(text(data, "tax_regime", { max: 80 }) ? { tax_regime: text(data, "tax_regime", { max: 80 }) } : {}),
+        ...(text(data, "revenue_range", { max: 80 }) ? { revenue_range: text(data, "revenue_range", { max: 80 }) } : {}),
+        ...(text(data, "employees_count", { max: 80 }) ? { employees_count: text(data, "employees_count", { max: 80 }) } : {}),
+    };
     const attribution = {
         ...c.get("session").data,
+        ...qualification,
         conversion_page: (c.req.header("referer") || "").slice(0, 1000),
     };
     await sql.begin(async (tx) => {
@@ -527,6 +578,14 @@ app.post("/orcamento", async (c) => {
             "Uma nova solicitação está disponível no painel: " +
                 new URL("/admin/leads/" + saved.id, c.req.url).href,
         );
+        if (lead.email) {
+            await mail(
+                tx,
+                lead.email,
+                "Cotech · Solicitação recebida #" + saved.id,
+                `Olá, ${lead.name}. Recebemos sua solicitação #${saved.id}. Nossa equipe entrará em contato em breve.`,
+            );
+        }
     });
     return redirect(c, "/orcamento", "sent");
 });
@@ -558,9 +617,9 @@ app.post("/login", async (c) => {
     return c.redirect("/admin", 303);
 });
 app.post("/logout", async (c) => {
-    await db(
-        c,
-    )`DELETE FROM cotech.worker_sessions WHERE id=${c.get("session").id}`;
+    const sql = db(c);
+    if (c.get("user")) await audit(sql, c, "logout", "user", c.get("user").id);
+    await sql`DELETE FROM cotech.worker_sessions WHERE id=${c.get("session").id}`;
     setCookie(c, "cotech_session", "", { ...cookieOptions(c), maxAge: 0 });
     return c.redirect("/", 303);
 });
@@ -751,14 +810,14 @@ app.get("/admin/leads/:id", async (c) => {
             `<a href="/admin/leads">← Todos os leads</a><h1>${esc(lead.name)}</h1><div class="split"><div class="stack"><section class="card"><h3>${esc(lead.service_title || "Orientação geral")}</h3><p class="prose">${esc(lead.message)}</p>${table(
                 ["Campo", "Informação"],
                 [
-                    "phone",
-                    "email",
-                    "company",
-                    "document",
-                    "city",
-                    "contact_preference",
-                    "source",
-                ].map((k) => [esc(k), esc(lead[k])]),
+                    ["phone", "Telefone"],
+                    ["email", "E-mail"],
+                    ["company", "Empresa"],
+                    ["document", "Documento"],
+                    ["city", "Cidade"],
+                    ["contact_preference", "Canal preferido"],
+                    ["source", "Origem"],
+                ].map(([k, label]) => [esc(label), esc(lead[k] || "Não informado")]),
             )}<h3>Anexos</h3>${media.map((m) => `<p><a href="/admin/media/${m.id}">↓ ${esc(m.name)}</a></p>`).join("")}<p>Consentimento registrado em ${esc(stamp(lead.consented_at))}.</p></section><section class="card"><h3>Histórico de atendimento</h3>${form(c, `/admin/leads/${lead.id}/interactions`, textarea("message", "Nova anotação", "", 'required maxlength="5000"') + "<button>Registrar interação</button>")}${notes.map((n) => `<div class="timeline"><span>${esc(n.user_name || "Sistema")} · ${esc(stamp(n.created_at))}</span><p>${esc(n.message)}</p></div>`).join("")}</section></div><aside class="stack">${form(c, `/admin/leads/${lead.id}`, `<h3>Acompanhamento</h3>${select("status_id", "Etapa", options(stages), lead.status_id)}${select("priority", "Prioridade", priorities, lead.priority)}${select("assigned_to", "Responsável", { "": "Não atribuído", ...options(users) }, lead.assigned_to)}<button>Salvar alterações</button>`, "PATCH", 'class="card"')}<section class="card">${lead.customer_id ? '<h3>Cliente vinculado</h3><a href="/admin/solicitacoes">Ver solicitações</a>' : form(c, `/admin/leads/${lead.id}/convert`, "<h3>Pronto para avançar?</h3><button>Converter em cliente</button>")}</section>${c.get("user").role === "admin" ? form(c, `/admin/leads/${lead.id}`, '<button class="danger">Excluir lead</button>', "DELETE", 'data-confirm="Excluir definitivamente este lead, seu histórico e seus anexos?"') : ""}</aside></div>`,
             true,
         ),
@@ -867,13 +926,15 @@ app.get("/storage/content/:file", async (c) => {
     const uuid = c.req.param("file");
     if (!/^[a-f\d-]{36}$/.test(uuid)) fail(404, "Imagem não encontrada.");
     const sql = db(c),
-        [file] =
-            await sql`SELECT f.mime,f.data FROM cotech.worker_files f WHERE f.id=${uuid}::uuid AND EXISTS (SELECT 1 FROM cotech.contents WHERE id=f.content_id AND ${published(sql)})`;
+        canPreviewDraft = ["admin", "editor"].includes(c.get("user")?.role),
+        [file] = canPreviewDraft
+            ? await sql`SELECT f.mime,f.data FROM cotech.worker_files f WHERE f.id=${uuid}::uuid AND f.content_id IS NOT NULL`
+            : await sql`SELECT f.mime,f.data FROM cotech.worker_files f WHERE f.id=${uuid}::uuid AND EXISTS (SELECT 1 FROM cotech.contents WHERE id=f.content_id AND ${published(sql)})`;
     requireRow(file);
     return new Response(file.data, {
         headers: {
             "Content-Type": file.mime,
-            "Cache-Control": "public, max-age=60",
+            "Cache-Control": canPreviewDraft ? "private, no-store" : "public, max-age=60",
             "X-Content-Type-Options": "nosniff",
         },
     });
@@ -997,7 +1058,7 @@ app.get("/admin/conteudos", async (c) => {
             `<h1>Conteúdos</h1><div class="tabs">${Object.entries(types)
                 .map(
                     ([key, label]) =>
-                        `<a href="/admin/conteudos?type=${key}">${label}</a>`,
+                        `<a href="/admin/conteudos?type=${key}" class="${type === key ? "active" : ""}"${type === key ? ' aria-current="page"' : ""}>${label}</a>`,
                 )
                 .join(
                     "",

@@ -83,19 +83,6 @@
                     <input type="text" id="cbr-faturamento" class="cbr-input" value="R$ 15.000,00" placeholder="R$ 0,00">
                 </div>
 
-                <!-- CAPTCHA WIDGET -->
-                <div class="cbr-recaptcha-box">
-                    <label class="cbr-recaptcha-left" for="cbr-captcha-check">
-                        <input type="checkbox" id="cbr-captcha-check" class="cbr-recaptcha-check" checked>
-                        <span class="cbr-recaptcha-text">Não sou um robô</span>
-                    </label>
-                    <div class="cbr-recaptcha-brand">
-                        <svg viewBox="0 0 48 48" fill="none"><path d="M24 4C12.95 4 4 12.95 4 24s8.95 20 20 20 20-8.95 20-20S35.05 4 24 4Z" fill="#1A73E8"/><path d="M24 10v6a8 8 0 0 1 8 8h6a14 14 0 0 0-14-14Z" fill="#fff"/></svg>
-                        <span>reCAPTCHA</span>
-                        <span><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacidade</a> - <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Termos</a></span>
-                    </div>
-                </div>
-
                 <button type="button" id="cbr-btn-calc" class="cbr-btn-cyan cbr-btn-full">Calcule o custo</button>
 
                 <!-- DYNAMIC RESULTS BOX -->

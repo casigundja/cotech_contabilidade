@@ -84,20 +84,20 @@
             </div>
             <div class="cotech-hero-stats">
                 <div class="cotech-stat-item first">
-                    <strong class="stat-number">+100 mil</strong>
-                    <span class="stat-desc">clientes em todo o Brasil</span>
+                    <strong class="stat-number">100% Digital</strong>
+                    <span class="stat-desc">atendimento próximo e humano</span>
                 </div>
                 <div class="cotech-stat-item">
-                    <strong class="stat-number">Campeã</strong>
-                    <span class="stat-desc">do prêmio Reclame Aqui 2025</span>
+                    <strong class="stat-number">CNPJ Ágil</strong>
+                    <span class="stat-desc">abertura e regularização sem burocracia</span>
                 </div>
                 <div class="cotech-stat-item">
-                    <strong class="stat-number">Nº 1</strong>
-                    <span class="stat-desc">em abertura de empresas no país</span>
+                    <strong class="stat-number">Foco Fiscal</strong>
+                    <span class="stat-desc">enquadramento tributário sob medida</span>
                 </div>
                 <div class="cotech-stat-item">
-                    <strong class="stat-number">+12 anos</strong>
-                    <span class="stat-desc">de experiência em contabilidade</span>
+                    <strong class="stat-number">LGPD</strong>
+                    <span class="stat-desc">sigilo e guarda segura de documentos</span>
                 </div>
             </div>
         </div>

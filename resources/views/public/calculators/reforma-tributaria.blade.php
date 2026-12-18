@@ -23,11 +23,11 @@
                 <p>Use a calculadora da Cotech para comparar valores, avaliar cenários e se planejar com antecedência para as novas regras.</p>
             </div>
             <div class="crt-hero-img-wrap">
-                <img src="/images/reforma-charles-gularte.jpg" alt="Charles Gularte - Contador Cotech" class="crt-hero-img" width="380" height="270">
+                <img src="/images/fernando.png" alt="Fernando Kiosa - CEO da Cotech Contabilidade" class="crt-hero-img" width="380" height="270">
                 <div class="crt-hero-badge">
-                    <strong>Charles Gularte</strong>
-                    <span>Contador responsável e técnico</span>
-                    <small>CRC PR-045113/O-7</small>
+                    <strong>Fernando Kiosa</strong>
+                    <span>CEO · Cotech Contabilidade</span>
+                    <small>Especialista em Gestão e Tributação</small>
                 </div>
             </div>
         </div>
@@ -217,11 +217,11 @@
                 </div>
 
                 <div class="crt-support-img-wrap">
-                    <img src="/images/reforma-thaina-perzibila.jpg" alt="Thaina Perzibila - Contadora Cotech" class="crt-support-img" width="460" height="340">
+                    <img src="/images/francisco.jpg" alt="Francisco Calombe - Sócio da Cotech Contabilidade" class="crt-support-img" width="460" height="340">
                     <div class="crt-support-badge">
-                        <strong>Thaina Perzibila</strong>
-                        <span>Contadora Cotech</span>
-                        <small>CRC PR-084555/O</small>
+                        <strong>Francisco Calombe</strong>
+                        <span>Sócio · Cotech Contabilidade</span>
+                        <small>Consultoria Tributária e Fiscal</small>
                     </div>
                 </div>
             </div>
@@ -342,6 +342,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const fat = parseMoney(inFaturamento.value) || 25000;
         const desp = parseMoney(inDespesas.value) || 3000;
         const regime = selRegime.value;
+        const atividade = selAtividade.value;
+        const isExterior = document.querySelector('input[name="crt_exterior"]:checked')?.value === 'sim';
 
         // Alíquota atual estimada
         let aliqAtual = 0.06;
@@ -357,13 +359,25 @@ document.addEventListener('DOMContentLoaded', function() {
         const impostoAtual = fat * aliqAtual;
         const impostoAtualAnual = impostoAtual * 12;
 
-        // Projeção Reforma Tributária: alíquota setor serviços com benefício Simples ou IVA Dual com crédito
-        // Crédito sobre despesas (IVA padrão de aprox. 26.5% no insumo): desp * 0.265
+        // Projeção Reforma Tributária (EC 132/2023): exportação = imunidade IBS/CBS; redutor de 60% saúde e 30% profissões regulamentadas
         const creditoInsumos = desp * 0.265;
-        // Alíquota projetada no regime híbrido / Simples mantido: entre 6.5% e 8.5%
-        const aliqProjetada = regime === 'presumido' ? 0.14 : 0.07;
+        let aliqProjetada = regime === 'presumido' ? 0.14 : 0.07;
+        let notaAliquota = '(com incentivo setor)';
+        if (isExterior) {
+            aliqProjetada = 0;
+            notaAliquota = '(Imunidade na exportação de serviços)';
+        } else if (atividade === 'saude') {
+            aliqProjetada = regime === 'presumido' ? 0.106 : 0.06;
+            notaAliquota = '(Redutor de 60% para saúde)';
+        } else if (['juridico', 'engenharia'].includes(atividade)) {
+            aliqProjetada = regime === 'presumido' ? 0.125 : 0.065;
+            notaAliquota = '(Redutor de 30% profissão regulamentada)';
+        }
+
         const impostoReformaBruto = fat * aliqProjetada;
-        const impostoReformaLiquido = Math.max(impostoReformaBruto - (regime === 'presumido' ? creditoInsumos : 0), fat * 0.06);
+        const impostoReformaLiquido = isExterior
+            ? 0
+            : Math.max(impostoReformaBruto - (regime === 'presumido' || regime === 'real' ? creditoInsumos : 0), fat * 0.06);
 
         document.getElementById('res-crt-faturamento').textContent = fmt(fat);
         document.getElementById('res-crt-aliquota-atual').textContent = (aliqAtual * 100).toFixed(1).replace('.', ',') + '% (' + regimeNome + ')';
@@ -371,7 +385,7 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('res-crt-atual-anual').textContent = fmt(impostoAtualAnual) + ' /ano';
 
         document.getElementById('res-crt-reforma-val').textContent = fmt(impostoReformaLiquido) + ' /mês';
-        document.getElementById('res-crt-reforma-aliq').textContent = (aliqProjetada * 100).toFixed(1).replace('.', ',') + '% (com incentivo setor)';
+        document.getElementById('res-crt-reforma-aliq').textContent = (aliqProjetada * 100).toFixed(1).replace('.', ',') + '% ' + notaAliquota;
         document.getElementById('res-crt-credito').textContent = '- ' + fmt(creditoInsumos) + ' /mês';
 
         const diff = impostoReformaLiquido - impostoAtual;

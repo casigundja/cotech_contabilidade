@@ -202,12 +202,12 @@
                 <div class="rpa-consultant-col">
                     <div class="rpa-avatar-wrap">
                         <div class="rpa-avatar-circle-bg" aria-hidden="true"></div>
-                        <img src="/images/rpa-maria-lima.jpg" alt="Maria Lima - Contadora Cotech" class="rpa-avatar-img" width="260" height="260">
+                        <img src="/images/francisco.jpg" alt="Francisco Calombe - Sócio da Cotech Contabilidade" class="rpa-avatar-img" width="260" height="260">
                     </div>
                     <div class="rpa-badge-tag">
-                        <strong>Maria Lima</strong>
-                        <span>Contadora Cotech</span>
-                        <small>CRC 1SP305136/O-3</small>
+                        <strong>Francisco Calombe</strong>
+                        <span>Sócio · Cotech Contabilidade</span>
+                        <small>Atendimento Contábil Consultivo</small>
                     </div>
                 </div>
             </div>
@@ -303,7 +303,7 @@ document.addEventListener('DOMContentLoaded', function() {
     setupMoneyInput(inBruto);
 
     // Teto INSS 2026 (~R$ 908,86 correspondente a R$ 8.262,36)
-    const TETO_INSS = 908.86;
+    const TETO_INSS = 897.32;
 
     function calcular() {
         const bruto = parseMoney(inBruto.value) || 6000;

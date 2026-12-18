@@ -19,3 +19,19 @@ CREATE TABLE IF NOT EXISTS cotech.worker_mail (
  id bigserial PRIMARY KEY, recipient text NOT NULL, subject text NOT NULL, body text NOT NULL,
  created_at timestamptz NOT NULL DEFAULT now(), sent_at timestamptz, attempts integer NOT NULL DEFAULT 0
 );
+ALTER TABLE cotech.users ADD COLUMN IF NOT EXISTS customer_id bigint REFERENCES cotech.customers(id) ON DELETE SET NULL;
+CREATE TABLE IF NOT EXISTS cotech.customer_documents (
+ id bigserial PRIMARY KEY,
+ customer_id bigint NOT NULL REFERENCES cotech.customers(id) ON DELETE CASCADE,
+ category text NOT NULL,
+ title text NOT NULL,
+ competence text,
+ due_date date,
+ status text NOT NULL DEFAULT 'Disponível',
+ path text NOT NULL,
+ name text NOT NULL,
+ mime text NOT NULL,
+ uploaded_by bigint REFERENCES cotech.users(id) ON DELETE SET NULL,
+ created_at timestamptz NOT NULL DEFAULT now(),
+ updated_at timestamptz NOT NULL DEFAULT now()
+);

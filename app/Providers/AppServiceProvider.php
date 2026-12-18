@@ -22,5 +22,6 @@ class AppServiceProvider extends ServiceProvider
         \Illuminate\Support\Facades\Gate::define('commercial',fn(\App\Models\User $u)=>in_array($u->role,['admin','attendant']));
         \Illuminate\Support\Facades\Gate::define('content',fn(\App\Models\User $u)=>in_array($u->role,['admin','editor']));
         \Illuminate\Support\Facades\Gate::define('administration',fn(\App\Models\User $u)=>$u->role==='admin');
+        \Illuminate\Support\Facades\Gate::define('client',fn(\App\Models\User $u)=>$u->role==='client' && $u->customer_id !== null);
     }
 }

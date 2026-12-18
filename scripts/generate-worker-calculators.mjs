@@ -18,6 +18,9 @@ const calcs = {
     rpa: 'resources/views/public/calculators/rpa-autonomo.blade.php',
     reforma: 'resources/views/public/calculators/reforma-tributaria.blade.php',
     courses: 'resources/views/public/courses.blade.php',
+    switchAccountant: 'resources/views/public/trocar-contador.blade.php',
+    cnaeLookup: 'resources/views/public/consulta-cnae.blade.php',
+    taxCalendar: 'resources/views/public/calendario-fiscal.blade.php',
 };
 
 const templates = {};

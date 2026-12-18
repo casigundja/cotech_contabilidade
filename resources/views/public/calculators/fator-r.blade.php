@@ -253,6 +253,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     function calcular() {
+        const isSimples = document.querySelector('input[name="cfr_simples"]:checked')?.value === 'sim';
         const fat = parseMoney(inputFat.value) || 20000;
         let folhaTotal = 0;
         if (radioProlaboreSim.checked) {
@@ -262,7 +263,6 @@ document.addEventListener('DOMContentLoaded', function() {
             folhaTotal += parseMoney(inputFolha.value);
         }
 
-        // Se o usuário não marcou nenhum, consideramos folha atual 0 para simulação educativa
         const fator = fat > 0 ? (folhaTotal / fat) : 0;
         const percentual = (fator * 100);
 
@@ -272,22 +272,30 @@ document.addEventListener('DOMContentLoaded', function() {
         const savingEl = document.getElementById('cfr-res-saving');
         const ctaLink = document.getElementById('cfr-cta-link');
 
-        scoreEl.textContent = percentual.toFixed(1) + '%';
-
-        if (percentual >= 28) {
-            badgeEl.className = 'cfr-res-badge anexo-3';
-            badgeEl.textContent = 'Enquadrada no Anexo III (6%) 🎉';
-            descEl.innerHTML = `Sua proporção folha/faturamento atingiu <strong>${percentual.toFixed(1)}%</strong> (superior ao limite de 28%). Sua empresa pagará a menor alíquota inicial do Simples Nacional de apenas <strong>6%</strong>.`;
-            const economia = fat * (0.155 - 0.06);
-            savingEl.textContent = fmt(economia) + ' /mês (' + fmt(economia * 12) + '/ano)';
-        } else {
+        if (!isSimples) {
             badgeEl.className = 'cfr-res-badge anexo-5';
-            badgeEl.textContent = 'Enquadrada no Anexo V (15,5%) ⚠️';
-            const folhaNecessaria = fat * 0.28;
-            const falta = folhaNecessaria - folhaTotal;
-            descEl.innerHTML = `Seu Fator R atual é de <strong>${percentual.toFixed(1)}%</strong> (inferior a 28%). Ajustando seu pró-labore para <strong>${fmt(folhaNecessaria)}</strong>/mês (adicionando ${fmt(falta)}), sua empresa migra para o Anexo III pagando 6% em vez de 15,5%!`;
-            const economia = fat * (0.155 - 0.06);
-            savingEl.textContent = 'Potencial de economizar ' + fmt(economia) + ' /mês!';
+            badgeEl.textContent = 'Não aplicável (fora do Simples Nacional)';
+            scoreEl.textContent = 'N/A';
+            descEl.innerHTML = 'O Fator R aplica-se <strong>exclusivamente a empresas optantes pelo Simples Nacional</strong>. Nossa equipe pode avaliar se migrar para o Simples Nacional ou otimizar seu regime atual (Lucro Presumido/Real) reduz seus impostos.';
+            savingEl.textContent = 'Solicite um diagnóstico tributário gratuito';
+        } else {
+            scoreEl.textContent = percentual.toFixed(1) + '%';
+
+            if (percentual >= 28) {
+                badgeEl.className = 'cfr-res-badge anexo-3';
+                badgeEl.textContent = 'Enquadrada no Anexo III (6%) 🎉';
+                descEl.innerHTML = `Sua proporção folha/faturamento atingiu <strong>${percentual.toFixed(1)}%</strong> (superior ao limite de 28%). Sua empresa pagará a menor alíquota inicial do Simples Nacional de apenas <strong>6%</strong>.`;
+                const economia = fat * (0.155 - 0.06);
+                savingEl.textContent = fmt(economia) + ' /mês (' + fmt(economia * 12) + '/ano)';
+            } else {
+                badgeEl.className = 'cfr-res-badge anexo-5';
+                badgeEl.textContent = 'Enquadrada no Anexo V (15,5%) ⚠️';
+                const folhaNecessaria = fat * 0.28;
+                const falta = folhaNecessaria - folhaTotal;
+                descEl.innerHTML = `Seu Fator R atual é de <strong>${percentual.toFixed(1)}%</strong> (inferior a 28%). Ajustando seu pró-labore para <strong>${fmt(folhaNecessaria)}</strong>/mês (adicionando ${fmt(falta)}), sua empresa migra para o Anexo III pagando 6% em vez de 15,5%!`;
+                const economia = fat * (0.155 - 0.06);
+                savingEl.textContent = 'Potencial de economizar ' + fmt(economia) + ' /mês!';
+            }
         }
 
         if (ctaLink) {

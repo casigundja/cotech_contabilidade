@@ -235,10 +235,10 @@
 
             <!-- TABS NAVIGATION -->
             <div class="cpj-tabs-nav" role="tablist">
-                <button type="button" class="cpj-tab-btn active" data-tab="tab-contratacao">📄 Contratação</button>
-                <button type="button" class="cpj-tab-btn" data-tab="tab-obrigacoes">📋 Obrigações</button>
-                <button type="button" class="cpj-tab-btn" data-tab="tab-direitos">⚖️ Direitos</button>
-                <button type="button" class="cpj-tab-btn" data-tab="tab-descontos">🏷️ Descontos</button>
+                <button type="button" role="tab" aria-selected="true" class="cpj-tab-btn active" data-tab="tab-contratacao">📄 Contratação</button>
+                <button type="button" role="tab" aria-selected="false" class="cpj-tab-btn" data-tab="tab-obrigacoes">📋 Obrigações</button>
+                <button type="button" role="tab" aria-selected="false" class="cpj-tab-btn" data-tab="tab-direitos">⚖️ Direitos</button>
+                <button type="button" role="tab" aria-selected="false" class="cpj-tab-btn" data-tab="tab-descontos">🏷️ Descontos</button>
             </div>
 
             <!-- TAB 1: CONTRATAÇÃO -->
@@ -387,14 +387,17 @@ document.addEventListener('DOMContentLoaded', function() {
     [inputSalario, inputVr, inputVt, inputSaude, inputOutros].forEach(setupMoneyInput);
 
     function calcInssClt(salario) {
-        if (salario <= 1412.00) return salario * 0.075;
-        if (salario <= 2666.68) return 1412.00 * 0.075 + (salario - 1412.00) * 0.09;
-        if (salario <= 4000.03) return 1412.00 * 0.075 + (2666.68 - 1412.00) * 0.09 + (salario - 2666.68) * 0.12;
-        if (salario <= 7786.02) return 1412.00 * 0.075 + (2666.68 - 1412.00) * 0.09 + (4000.03 - 2666.68) * 0.12 + (salario - 4000.03) * 0.14;
-        return 908.86;
+        // Tabela progressiva INSS atualizada (Salário Mínimo R$ 1.518,00 / Teto R$ 8.157,41)
+        if (salario <= 1518.00) return salario * 0.075;
+        if (salario <= 2793.88) return 1518.00 * 0.075 + (salario - 1518.00) * 0.09;
+        if (salario <= 4190.83) return 1518.00 * 0.075 + (2793.88 - 1518.00) * 0.09 + (salario - 2793.88) * 0.12;
+        if (salario <= 8157.41) return 1518.00 * 0.075 + (2793.88 - 1518.00) * 0.09 + (4190.83 - 2793.88) * 0.12 + (salario - 4190.83) * 0.14;
+        return 951.63;
     }
 
-    function calcIrrfClt(base) {
+    function calcIrrfClt(bruto, inss) {
+        // Aplica o maior entre dedução legal (INSS) e desconto simplificado mensal (R$ 564,80)
+        const base = Math.max(0, bruto - Math.max(inss, 564.80));
         if (base <= 2259.20) return 0;
         if (base <= 2826.65) return base * 0.075 - 169.44;
         if (base <= 3751.05) return base * 0.15 - 381.44;
@@ -411,19 +414,21 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const totalBeneficios = vr + vt + saude + outros;
         const inssClt = calcInssClt(brutoClt);
-        const irrfClt = Math.max(0, calcIrrfClt(brutoClt - inssClt));
+        const irrfClt = Math.max(0, calcIrrfClt(brutoClt, inssClt));
         const liquidoClt = brutoClt - inssClt - irrfClt;
 
         const fgts = brutoClt * 0.08;
         const decimoProporcional = liquidoClt / 12;
-        const feriasProporcional = (brutoClt * 1.3333 - inssClt - irrfClt) / 12;
-        const totalRealClt = liquidoClt + totalBeneficios + fgts + decimoProporcional + feriasProporcional;
+        // Nas férias, o salário do mês já compõe os 12 meses; o acréscimo real é o 1/3 constitucional
+        const tercoFeriasProporcional = (liquidoClt / 3) / 12;
+        const totalRealClt = liquidoClt + totalBeneficios + fgts + decimoProporcional + tercoFeriasProporcional;
 
-        // Faturamento PJ recomendado: aproximadamente 30% a mais que o total real CLT para superar custos e gerar economia
+        // Cenário PJ: ponto de equilíbrio + margem de 15% para compensar flexibilidade e risco
         const aliquotaSimples = 0.06;
         const custoContabilidade = 195.00;
-        const inssProLabore = 167.00;
-        const pjSugerido = Math.round((totalRealClt + custoContabilidade + inssProLabore) / (1 - aliquotaSimples));
+        const inssProLabore = 166.98;
+        const pjEquilibrio = (totalRealClt + custoContabilidade + inssProLabore) / (1 - aliquotaSimples);
+        const pjSugerido = Math.round(pjEquilibrio * 1.15);
         const impostoPj = pjSugerido * aliquotaSimples;
         const liquidoPj = pjSugerido - impostoPj - inssProLabore - custoContabilidade;
         const vantagem = liquidoPj - totalRealClt;
@@ -434,7 +439,7 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('res-clt-liquido').textContent = fmt(liquidoClt);
         document.getElementById('res-clt-beneficios').textContent = '+ ' + fmt(totalBeneficios);
         document.getElementById('res-clt-fgts').textContent = '+ ' + fmt(fgts);
-        document.getElementById('res-clt-decimo').textContent = '+ ' + fmt(decimoProporcional + feriasProporcional);
+        document.getElementById('res-clt-decimo').textContent = '+ ' + fmt(decimoProporcional + tercoFeriasProporcional);
         document.getElementById('res-clt-total-real').textContent = fmt(totalRealClt);
 
         document.getElementById('res-pj-sugerido').textContent = fmt(pjSugerido);
@@ -464,10 +469,11 @@ document.addEventListener('DOMContentLoaded', function() {
     tabBtns.forEach(btn => {
         btn.addEventListener('click', function() {
             const targetId = this.getAttribute('data-tab');
-            tabBtns.forEach(b => b.classList.remove('active'));
+            tabBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
             tabContents.forEach(c => c.classList.remove('active'));
 
             this.classList.add('active');
+            this.setAttribute('aria-selected', 'true');
             const target = document.getElementById(targetId);
             if (target) target.classList.add('active');
         });

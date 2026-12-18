@@ -15,7 +15,7 @@ for (const directory of ["css", "js", "images"])
         recursive: true,
     });
 for (const file of fs.readdirSync("public")) {
-    if (file.startsWith("favicon") || file.startsWith("apple-touch-icon") || file === "robots.txt") {
+    if (file.startsWith("favicon") || file.startsWith("apple-touch-icon")) {
         fs.copyFileSync(path.join("public", file), path.join(output, file));
     }
 }
