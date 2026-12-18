@@ -21,6 +21,12 @@ const calcs = {
     switchAccountant: 'resources/views/public/trocar-contador.blade.php',
     cnaeLookup: 'resources/views/public/consulta-cnae.blade.php',
     taxCalendar: 'resources/views/public/calendario-fiscal.blade.php',
+    svcAberturaRegularizacao: 'resources/views/public/services/abertura-e-regularizacao-de-empresas.blade.php',
+    svcAberturaCnpj: 'resources/views/public/services/abertura-de-cnpj.blade.php',
+    svcConsultoriaTributaria: 'resources/views/public/services/consultoria-tributaria-e-financeira.blade.php',
+    svcDepartamentoPessoal: 'resources/views/public/services/departamento-pessoal-rh.blade.php',
+    svcPessoaFisica: 'resources/views/public/services/servicos-para-pessoa-fisica.blade.php',
+    svcMei: 'resources/views/public/services/servicos-para-mei.blade.php',
 };
 
 const templates = {};

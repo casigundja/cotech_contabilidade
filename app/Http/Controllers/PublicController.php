@@ -47,7 +47,13 @@ class PublicController extends Controller {
   return view('public.calendario-fiscal');
  }
  public function listing(string $type) { return view('public.listing',['type'=>$type,'items'=>Content::published()->where('type',$type)->paginate(12)]); }
- public function show(string $type,string $slug) { $item=Content::published()->where(compact('type','slug'))->firstOrFail(); return view('public.detail',compact('item')); }
+ public function show(string $type,string $slug) {
+  $item=Content::published()->where(compact('type','slug'))->firstOrFail();
+  if($type==='service' && view()->exists('public.services.'.$slug)) {
+   return view('public.services.'.$slug,compact('item'));
+  }
+  return view('public.detail',compact('item'));
+ }
  public function quote(Request $r) {
   $services=Content::published()->where('type','service')->get();
   $selectedService=$r->query('service');

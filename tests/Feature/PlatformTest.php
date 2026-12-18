@@ -224,7 +224,17 @@ class PlatformTest extends TestCase
     public function test_accounting_tools_and_qualification_triage(): void
     {
         Queue::fake();
-        foreach (['/trocar-de-contador', '/consulta-cnae', '/calendario-fiscal'] as $path) {
+        foreach ([
+            '/trocar-de-contador',
+            '/consulta-cnae',
+            '/calendario-fiscal',
+            '/servicos/abertura-e-regularizacao-de-empresas',
+            '/servicos/abertura-de-cnpj',
+            '/servicos/consultoria-tributaria-e-financeira',
+            '/servicos/departamento-pessoal-rh',
+            '/servicos/servicos-para-pessoa-fisica',
+            '/servicos/servicos-para-mei',
+        ] as $path) {
             $this->get($path)->assertOk();
         }
         $sitemap = $this->get('/sitemap.xml')->assertOk()->getContent();

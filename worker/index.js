@@ -51,6 +51,12 @@ import {
     switchAccountantTemplate,
     cnaeLookupTemplate,
     taxCalendarTemplate,
+    svcAberturaRegularizacaoTemplate,
+    svcAberturaCnpjTemplate,
+    svcConsultoriaTributariaTemplate,
+    svcDepartamentoPessoalTemplate,
+    svcPessoaFisicaTemplate,
+    svcMeiTemplate,
 } from "./calculator-templates.js";
 
 const app = new Hono();
@@ -326,6 +332,15 @@ app.get("/servicos/servicos-para-meia", (c) =>
     c.redirect("/servicos/servicos-para-mei", 301),
 );
 
+const SERVICE_RICH_TEMPLATES = {
+    "abertura-e-regularizacao-de-empresas": svcAberturaRegularizacaoTemplate,
+    "abertura-de-cnpj": svcAberturaCnpjTemplate,
+    "consultoria-tributaria-e-financeira": svcConsultoriaTributariaTemplate,
+    "departamento-pessoal-rh": svcDepartamentoPessoalTemplate,
+    "servicos-para-pessoa-fisica": svcPessoaFisicaTemplate,
+    "servicos-para-mei": svcMeiTemplate,
+};
+
 for (const [path, type] of [
     ["/servicos/:slug", "service"],
     ["/blog/:slug", "post"],
@@ -333,19 +348,31 @@ for (const [path, type] of [
 ])
     app.get(path, async (c) => {
         const sql = db(c);
+        const slug = c.req.param("slug");
         let item = null;
         let isFallback = false;
         try {
-            const rows = await sql`SELECT * FROM cotech.contents WHERE type=${type} AND slug=${c.req.param("slug")} AND ${published(sql)}`;
+            const rows = await sql`SELECT * FROM cotech.contents WHERE type=${type} AND slug=${slug} AND ${published(sql)}`;
             item = rows[0] || null;
         } catch (_) {}
-        if (!item && type === "service" && FALLBACK_SERVICES[c.req.param("slug")]) {
-            item = FALLBACK_SERVICES[c.req.param("slug")];
+        if (!item && type === "service" && FALLBACK_SERVICES[slug]) {
+            item = FALLBACK_SERVICES[slug];
             isFallback = true;
         }
         requireRow(item);
+        if (type === "service" && SERVICE_RICH_TEMPLATES[slug]) {
+            return c.html(
+                layout(
+                    c,
+                    item.seo_title || item.title,
+                    SERVICE_RICH_TEMPLATES[slug](c),
+                    false,
+                    item.meta_description || item.summary,
+                ),
+            );
+        }
         const quoteHref = isFallback
-            ? `/orcamento?servico=${encodeURIComponent(c.req.param("slug"))}`
+            ? `/orcamento?servico=${encodeURIComponent(slug)}`
             : `/orcamento?service=${item.id}`;
         return c.html(
             layout(

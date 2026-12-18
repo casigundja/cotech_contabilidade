@@ -84,21 +84,6 @@
                         <p style="margin: 0;">Ao clicar em "Calcular RPA", você está ciente e concorda com a nossa <a href="/pagina/privacidade">Política de Privacidade</a>, Política de Cookies e nossos Termos de Uso. Para saber mais sobre os critérios utilizados nos cálculos, <a href="#como-calcular">clique aqui</a>.</p>
                     </div>
 
-                    <!-- RECAPTCHA VISUAL BOX -->
-                    <div class="rpa-captcha-box">
-                        <label class="rpa-captcha-left">
-                            <input type="checkbox" id="rpa-captcha-chk" checked>
-                            <span>Não sou um robô</span>
-                        </label>
-                        <div class="rpa-captcha-right">
-                            <svg viewBox="0 0 24 24" width="24" height="24" fill="#4285f4">
-                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14h2v2h-2zm0-10h2v8h-2z" opacity="0.3"/>
-                                <path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm-6.26 4.2L4.28 9.66C4.1 10.4 4 11.19 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3c-3.31 0-6-2.69-6-6 0-1.29.41-2.49 1.1-3.48z"/>
-                            </svg>
-                            <span>reCAPTCHA</span>
-                        </div>
-                    </div>
-
                     <div>
                         <button type="button" id="rpa-btn-submit" class="rpa-btn-calc">Calcular RPA</button>
                     </div>
