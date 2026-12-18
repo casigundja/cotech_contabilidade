@@ -57,6 +57,9 @@ import {
     svcDepartamentoPessoalTemplate,
     svcPessoaFisicaTemplate,
     svcMeiTemplate,
+    svcContabilidadeEmpresarialTemplate,
+    svcFiscalTributarioTemplate,
+    svcPlanejamentoTributarioTemplate,
 } from "./calculator-templates.js";
 
 const app = new Hono();
@@ -319,12 +322,39 @@ const FALLBACK_SERVICES = {
     },
     "servicos-para-mei": {
         id: 23,
-        title: "Serviços para MEI",
-        summary: "Abertura, regularização do DASN-SIMEI, parcelamento de débitos, desenquadramento para ME e assessoria mensal para microempreendedores.",
-        body: "Atendimento sob medida para o Microempreendedor Individual (MEI). Apoiamos a formalização do MEI, emissão de guias DAS mensais, entrega da Declaração Anual (DASN-SIMEI) e parcelamento de pendências fiscais. E quando o seu faturamento ultrapassar o limite ou você precisar contratar mais colaboradores, realizamos a transição segura e planejada de MEI para Microempresa (ME).",
+        title: "MEI e Simples Nacional",
+        summary: "Abertura, regularização do DASN-SIMEI, parcelamento de débitos, gestão do Simples Nacional e migração de MEI para ME.",
+        body: "Atendimento sob medida para o Microempreendedor Individual (MEI) e empresas do Simples Nacional.",
+        image: "/images/guia-abrir-cnpj.jpg",
+        seo_title: "MEI e Simples Nacional | Cotech Contabilidade",
+        meta_description: "Assessoria completa para MEI e Simples Nacional: regularização, DASN-SIMEI e desenquadramento para ME."
+    },
+    "contabilidade-empresarial": {
+        id: 24,
+        title: "Contabilidade Empresarial",
+        summary: "Escrituração contábil, balancetes, DRE gerencial e conformidade legal completa.",
+        body: "Contabilidade empresarial consultiva para apoiar as decisões do seu negócio.",
         image: "/images/cotech-abrir-empresa.jpg",
-        seo_title: "Serviços Especializados para MEI | Cotech Contabilidade",
-        meta_description: "Assessoria completa para MEI: regularização de pendências, declaração anual DASN e desenquadramento para Microempresa."
+        seo_title: "Contabilidade Empresarial | Cotech Contabilidade",
+        meta_description: "Contabilidade empresarial completa e consultiva para micro, pequenas e médias empresas."
+    },
+    "fiscal-e-tributario": {
+        id: 25,
+        title: "Fiscal e Tributário",
+        summary: "Apuração de tributos federais, estaduais e municipais, SPED e conformidade fiscal.",
+        body: "Gestão fiscal e tributária com rigor e previsibilidade.",
+        image: "/images/planejamento.jpeg",
+        seo_title: "Fiscal e Tributário | Cotech Contabilidade",
+        meta_description: "Gestão fiscal e tributária completa, apuração de impostos, SPED e monitoramento e-CAC."
+    },
+    "planejamento-tributario": {
+        id: 26,
+        title: "Planejamento Tributário",
+        summary: "Elisão fiscal legal, comparativo de regimes, Fator R e recuperação de créditos.",
+        body: "Redução legal de impostos com planejamento tributário estratégico.",
+        image: "/images/planejamento.jpeg",
+        seo_title: "Planejamento Tributário | Cotech Contabilidade",
+        meta_description: "Planejamento tributário estratégico para reduzir legalmente a carga de impostos da sua empresa."
     }
 };
 
@@ -333,12 +363,15 @@ app.get("/servicos/servicos-para-meia", (c) =>
 );
 
 const SERVICE_RICH_TEMPLATES = {
+    "contabilidade-empresarial": svcContabilidadeEmpresarialTemplate,
     "abertura-e-regularizacao-de-empresas": svcAberturaRegularizacaoTemplate,
-    "abertura-de-cnpj": svcAberturaCnpjTemplate,
-    "consultoria-tributaria-e-financeira": svcConsultoriaTributariaTemplate,
+    "fiscal-e-tributario": svcFiscalTributarioTemplate,
     "departamento-pessoal-rh": svcDepartamentoPessoalTemplate,
     "servicos-para-pessoa-fisica": svcPessoaFisicaTemplate,
+    "planejamento-tributario": svcPlanejamentoTributarioTemplate,
+    "consultoria-tributaria-e-financeira": svcConsultoriaTributariaTemplate,
     "servicos-para-mei": svcMeiTemplate,
+    "abertura-de-cnpj": svcAberturaCnpjTemplate,
 };
 
 for (const [path, type] of [

@@ -228,12 +228,15 @@ class PlatformTest extends TestCase
             '/trocar-de-contador',
             '/consulta-cnae',
             '/calendario-fiscal',
+            '/servicos/contabilidade-empresarial',
             '/servicos/abertura-e-regularizacao-de-empresas',
-            '/servicos/abertura-de-cnpj',
-            '/servicos/consultoria-tributaria-e-financeira',
+            '/servicos/fiscal-e-tributario',
             '/servicos/departamento-pessoal-rh',
             '/servicos/servicos-para-pessoa-fisica',
+            '/servicos/planejamento-tributario',
+            '/servicos/consultoria-tributaria-e-financeira',
             '/servicos/servicos-para-mei',
+            '/servicos/abertura-de-cnpj',
         ] as $path) {
             $this->get($path)->assertOk();
         }

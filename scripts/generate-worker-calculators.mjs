@@ -27,6 +27,9 @@ const calcs = {
     svcDepartamentoPessoal: 'resources/views/public/services/departamento-pessoal-rh.blade.php',
     svcPessoaFisica: 'resources/views/public/services/servicos-para-pessoa-fisica.blade.php',
     svcMei: 'resources/views/public/services/servicos-para-mei.blade.php',
+    svcContabilidadeEmpresarial: 'resources/views/public/services/contabilidade-empresarial.blade.php',
+    svcFiscalTributario: 'resources/views/public/services/fiscal-e-tributario.blade.php',
+    svcPlanejamentoTributario: 'resources/views/public/services/planejamento-tributario.blade.php',
 };
 
 const templates = {};
