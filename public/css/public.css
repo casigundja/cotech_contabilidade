@@ -9966,3 +9966,186 @@
     font-size: 26px;
   }
 }
+
+/* ==========================================================================
+   COTECH PROFESSIONAL FOOTER (UX-OPTIMIZED · LARAVEL + WORKER PARITY)
+   ========================================================================== */
+.cotech-pro-footer {
+  background: linear-gradient(180deg, #0b182c 0%, #07101f 100%);
+  color: #cbd5e1;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 64px 0 32px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.cotech-pro-footer-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.9fr 1.25fr 1.15fr;
+  gap: 44px;
+  align-items: start;
+}
+
+.cotech-pro-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  margin-bottom: 16px;
+}
+
+.cotech-pro-brand img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.cotech-pro-wordmark {
+  font-size: 26px;
+  font-weight: 850;
+  letter-spacing: -0.8px;
+  color: #ffffff;
+  line-height: 1;
+}
+
+.cotech-pro-wordmark .cyan-dot {
+  color: #00dfc4;
+}
+
+.cotech-pro-tagline {
+  color: #94a3b8;
+  font-size: 14px;
+  margin: 0 0 20px;
+  max-width: 310px;
+}
+
+.cotech-pro-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(0, 223, 196, 0.12);
+  border: 1px solid rgba(0, 223, 196, 0.35);
+  color: #00dfc4 !important;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.cotech-pro-cta:hover {
+  background: rgba(0, 223, 196, 0.2);
+  transform: translateY(-1px);
+}
+
+.cotech-pro-col-title {
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  margin: 0 0 18px;
+}
+
+.cotech-pro-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.cotech-pro-links a {
+  color: #cbd5e1;
+  font-size: 13.5px;
+  text-decoration: none;
+  transition: color 0.18s ease, padding-left 0.18s ease;
+  display: inline-block;
+}
+
+.cotech-pro-links a:hover {
+  color: #00dfc4;
+  padding-left: 3px;
+}
+
+.cotech-pro-contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #cbd5e1;
+  font-size: 13.5px;
+}
+
+.cotech-pro-contact-item strong {
+  display: block;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.cotech-pro-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.09);
+  margin: 44px 0 24px;
+}
+
+.cotech-pro-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px 28px;
+  font-size: 12.5px;
+  color: #94a3b8;
+  padding-right: 170px;
+}
+
+.cotech-pro-legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.cotech-pro-legal-links a {
+  color: #cbd5e1;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.18s ease;
+}
+
+.cotech-pro-legal-links a:hover {
+  color: #00dfc4;
+}
+
+@media (max-width: 991px) {
+  .cotech-pro-footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 36px 28px;
+  }
+
+  .cotech-pro-legal {
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .cotech-pro-footer {
+    padding: 48px 0 92px;
+  }
+
+  .cotech-pro-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .cotech-pro-legal {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}
