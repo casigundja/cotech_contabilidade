@@ -114,8 +114,8 @@
                     <span>Rua Nelson Pereira Bueno, 405 — Vila São Francisco, Hortolândia/SP · CEP 13184-235 · Atendimento digital em todo o Brasil.</span>
                 </div>
                 <div class="footer-address-block">
-                    <strong>ATENDIMENTO &amp; DPO (LGPD):</strong>
-                    <span>{{ $company['phone'] ?? '(19) 98153-0690' }} | {{ $company['email'] ?? 'comercial@cotechcontabilidade.com.br' }} | DPO: privacidade@cotechcontabilidade.com.br</span>
+                    <strong>ATENDIMENTO:</strong>
+                    <span>{{ $company['phone'] ?? '(19) 98153-0690' }} · Atendimento digital em todo o Brasil.</span>
                 </div>
             </div>
 
