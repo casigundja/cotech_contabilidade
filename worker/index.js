@@ -876,7 +876,7 @@ app.get("/admin", async (c) => {
             )}</section><section class="card"><h3>Origem dos contatos</h3>${table(
                 ["Origem", "Leads"],
                 sources.map((s) => [esc(s.source), s.count]),
-            )}</section></div><h2>Solicitações recentes</h2>${leadTable(recent)}`,
+            )}<p class="small muted">Conversão no período: ${stats.total ? ((stats.won / stats.total) * 100).toFixed(1) : "0"}%</p></section></div><h2>Solicitações recentes</h2>${leadTable(recent)}`,
             true,
         ),
     );
@@ -889,7 +889,7 @@ app.get("/admin/leads", async (c) => {
             ? integer({ status: c.req.query("status") }, "status")
             : null;
     const rows =
-        await sql`SELECT l.*,s.name stage_name FROM cotech.leads l JOIN cotech.lead_statuses s ON s.id=l.status_id WHERE (${q}='' OR l.name ILIKE ${"%" + q + "%"} OR l.company ILIKE ${"%" + q + "%"}) AND (${status}::bigint IS NULL OR l.status_id=${status}) ORDER BY l.created_at DESC LIMIT 25 OFFSET ${(page(c) - 1) * 25}`;
+        await sql`SELECT l.*,s.name stage_name FROM cotech.leads l JOIN cotech.lead_statuses s ON s.id=l.status_id WHERE (${q}='' OR l.name ILIKE ${"%" + q + "%"} OR l.company ILIKE ${"%" + q + "%"} OR l.email ILIKE ${"%" + q + "%"} OR l.phone ILIKE ${"%" + q + "%"}) AND (${status}::bigint IS NULL OR l.status_id=${status}) ORDER BY l.created_at DESC LIMIT 25 OFFSET ${(page(c) - 1) * 25}`;
     const stages = await sql`SELECT * FROM cotech.lead_statuses ORDER BY sort`;
     return c.html(
         layout(
@@ -910,17 +910,16 @@ app.get("/admin/kanban", async (c) => {
         layout(
             c,
             "Funil comercial",
-            `<h1>Funil comercial</h1><p>Até 500 contatos recentes. Use a lista de leads para consultar todo o histórico.</p><div class="grid">${stages
-                .map(
-                    (s) =>
-                        `<section class="card"><h2>${esc(s.name)}</h2>${leads
-                            .filter((l) => l.status_id === s.id)
-                            .map(
-                                (l) =>
-                                    `<p><a class="text-link" href="/admin/leads/${l.id}">${esc(l.name)}</a><br>${esc(l.company)}</p>`,
-                            )
-                            .join("")}</section>`,
-                )
+            `<div class="row"><h1>Funil comercial</h1><a class="text-link" href="/admin/leads">Ver em lista ↗</a></div><p class="muted">Até 500 contatos recentes. Altere a etapa diretamente no cartão ou abra o lead para ver o histórico.</p><div class="kanban">${stages
+                .map((s) => {
+                    const colLeads = leads.filter((l) => l.status_id === s.id);
+                    return `<section class="column"><div class="row"><h3>${esc(s.name)}</h3><span class="badge">${colLeads.length}</span></div>${colLeads
+                        .map(
+                            (l) =>
+                                `<article class="card"><a class="text-link" href="/admin/leads/${l.id}"><strong>${esc(l.name)}</strong></a><p>${esc(l.company || l.phone)}</p>${form(c, `/admin/leads/${l.id}`, `${select("status_id", "Mover para", options(stages), l.status_id)}<input type="hidden" name="priority" value="${esc(l.priority || "normal")}"><input type="hidden" name="assigned_to" value="${esc(l.assigned_to || "")}"><button style="margin-top:8px;padding:7px 12px;font-size:12px">Salvar etapa</button>`, "PATCH")}</article>`,
+                        )
+                        .join("") || '<p class="small muted">Nenhum contato nesta etapa.</p>'}</section>`;
+                })
                 .join("")}</div>`,
             true,
         ),
@@ -939,6 +938,15 @@ app.get("/admin/leads/:id", async (c) => {
             await sql`SELECT id,name FROM cotech.media WHERE lead_id=${lead.id}`,
         notes =
             await sql`SELECT i.*,u.name user_name FROM cotech.lead_interactions i LEFT JOIN cotech.users u ON u.id=i.user_id WHERE lead_id=${lead.id} ORDER BY i.created_at DESC`;
+    const attr = typeof lead.attribution === "string" ? (() => { try { return JSON.parse(lead.attribution); } catch { return {}; } })() : (lead.attribution || {});
+    const triageRows = [
+        ["Regime tributário", attr.tax_regime],
+        ["Faturamento estimado", attr.revenue_range],
+        ["Equipe / colaboradores", attr.employees_count],
+    ].filter(([, v]) => v);
+    const triageHtml = triageRows.length
+        ? `<h3>Perfil Contábil (Triagem)</h3>${table(["Campo", "Informação"], triageRows.map(([k, v]) => [esc(k), esc(v)]))}`
+        : "";
     return c.html(
         layout(
             c,
@@ -954,7 +962,7 @@ app.get("/admin/leads/:id", async (c) => {
                     ["contact_preference", "Canal preferido"],
                     ["source", "Origem"],
                 ].map(([k, label]) => [esc(label), esc(lead[k] || "Não informado")]),
-            )}<h3>Anexos</h3>${media.map((m) => `<p><a href="/admin/media/${m.id}">↓ ${esc(m.name)}</a></p>`).join("")}<p>Consentimento registrado em ${esc(stamp(lead.consented_at))}.</p></section><section class="card"><h3>Histórico de atendimento</h3>${form(c, `/admin/leads/${lead.id}/interactions`, textarea("message", "Nova anotação", "", 'required maxlength="5000"') + "<button>Registrar interação</button>")}${notes.map((n) => `<div class="timeline"><span>${esc(n.user_name || "Sistema")} · ${esc(stamp(n.created_at))}</span><p>${esc(n.message)}</p></div>`).join("")}</section></div><aside class="stack">${form(c, `/admin/leads/${lead.id}`, `<h3>Acompanhamento</h3>${select("status_id", "Etapa", options(stages), lead.status_id)}${select("priority", "Prioridade", priorities, lead.priority)}${select("assigned_to", "Responsável", { "": "Não atribuído", ...options(users) }, lead.assigned_to)}<button>Salvar alterações</button>`, "PATCH", 'class="card"')}<section class="card">${lead.customer_id ? '<h3>Cliente vinculado</h3><a href="/admin/solicitacoes">Ver solicitações</a>' : form(c, `/admin/leads/${lead.id}/convert`, "<h3>Pronto para avançar?</h3><button>Converter em cliente</button>")}</section>${c.get("user").role === "admin" ? form(c, `/admin/leads/${lead.id}`, '<button class="danger">Excluir lead</button>', "DELETE", 'data-confirm="Excluir definitivamente este lead, seu histórico e seus anexos?"') : ""}</aside></div>`,
+            )}${triageHtml}<h3>Anexos</h3>${media.map((m) => `<p><a href="/admin/media/${m.id}">↓ ${esc(m.name)}</a></p>`).join("")}<p>Consentimento registrado em ${esc(stamp(lead.consented_at))}.</p></section><section class="card"><h3>Histórico de atendimento</h3>${form(c, `/admin/leads/${lead.id}/interactions`, textarea("message", "Nova anotação", "", 'required maxlength="5000"') + "<button>Registrar interação</button>")}${notes.map((n) => `<div class="timeline"><span>${esc(n.user_name || "Sistema")} · ${esc(stamp(n.created_at))}</span><p>${esc(n.message)}</p></div>`).join("")}</section></div><aside class="stack">${form(c, `/admin/leads/${lead.id}`, `<h3>Acompanhamento</h3>${select("status_id", "Etapa", options(stages), lead.status_id)}${select("priority", "Prioridade", priorities, lead.priority)}${select("assigned_to", "Responsável", { "": "Não atribuído", ...options(users) }, lead.assigned_to)}<button>Salvar alterações</button>`, "PATCH", 'class="card"')}<section class="card">${lead.customer_id ? `<h3>Cliente vinculado</h3><p><a class="text-link" href="/admin/solicitacoes">Ver solicitações ↗</a></p><p><a class="text-link" href="/admin/clientes/${lead.customer_id}/contrato" target="_blank" rel="noopener">Gerar Contrato (PDF) ↗</a></p>` : form(c, `/admin/leads/${lead.id}/convert`, "<h3>Pronto para avançar?</h3><button>Converter em cliente</button>")}</section>${c.get("user").role === "admin" ? form(c, `/admin/leads/${lead.id}`, '<button class="danger">Excluir lead</button>', "DELETE", 'data-confirm="Excluir definitivamente este lead, seu histórico e seus anexos?"') : ""}</aside></div>`,
             true,
         ),
     );
@@ -1080,19 +1088,19 @@ app.get("/admin/clientes", async (c) => {
     const sql = db(c),
         q = (c.req.query("q") || "").slice(0, 190),
         rows =
-            await sql`SELECT * FROM cotech.customers WHERE ${q}='' OR name ILIKE ${"%" + q + "%"} ORDER BY created_at DESC LIMIT 25 OFFSET ${(page(c) - 1) * 25}`;
+            await sql`SELECT * FROM cotech.customers WHERE ${q}='' OR name ILIKE ${"%" + q + "%"} OR company ILIKE ${"%" + q + "%"} OR email ILIKE ${"%" + q + "%"} OR phone ILIKE ${"%" + q + "%"} ORDER BY created_at DESC LIMIT 25 OFFSET ${(page(c) - 1) * 25}`;
     return c.html(
         layout(
             c,
             "Clientes",
             `<h1>Clientes</h1><form class="filters">${input("q", "Buscar cliente", q)}<button>Buscar</button></form>${table(
-                ["Nome", "Telefone", "E-mail", "Empresa", "Ações"],
+                ["Nome", "Telefone", "E-mail", "Empresa", "Ações & CNDs"],
                 rows.map((r) => [
                     esc(r.name),
                     esc(r.phone),
                     esc(r.email),
                     esc(r.company),
-                    `<a class="text-link" href="/admin/clientes/${r.id}/contrato" target="_blank" rel="noopener">Contrato (PDF) ↗</a>`,
+                    `<div><a class="text-link" href="/admin/clientes/${r.id}/contrato" target="_blank" rel="noopener">Contrato (PDF) ↗</a></div><div class="small" style="margin-top:4px">CNDs: <a href="https://solucoes.receita.fazenda.gov.br/Servicos/certidaointernet/PJ/Emitir" target="_blank" rel="noopener">Receita ↗</a> · <a href="https://consulta-crf.caixa.gov.br/consultacrf/pages/consultaEmpregador.jsf" target="_blank" rel="noopener">FGTS ↗</a> · <a href="https://cndt-certidao.tst.jus.br/inicio.faces" target="_blank" rel="noopener">TST ↗</a></div>`,
                 ]),
             )}${pager(c, rows.length)}<details class="card"><summary>Cadastrar cliente</summary>${form(c, "/admin/clientes", `<div class="form-grid">${input("name", "Nome", "", "text", 'required maxlength="150"')}${input("phone", "Telefone", "", "tel", 'required maxlength="30"')}${input("email", "E-mail", "", "email")}${input("company", "Empresa")}${input("document", "Documento")}${input("city", "Cidade")}${select("type", "Tipo", { individual: "Pessoa física", company: "Empresa" })}${textarea("address", "Endereço")}${textarea("notes", "Observações")}</div><button>Cadastrar cliente</button>`)}</details>`,
             true,
@@ -1209,7 +1217,7 @@ app.get("/admin/conteudos", async (c) => {
                 )
                 .join(
                     "",
-                )}</div><p><a class="button" href="/admin/conteudos/novo?type=${type}">Adicionar conteúdo</a></p>${table(
+                )}</div><div class="actions" style="margin:0 0 18px"><a class="button" href="/admin/conteudos/novo?type=${type}">Adicionar conteúdo</a>${c.get("user").role === "admin" ? form(c, "/admin/conteudos/sincronizar", '<button class="secondary">Sincronizar 8 serviços oficiais, páginas legais e blog</button>', "POST", 'data-confirm="Sincronizar os 8 serviços oficiais da Cotech, Termos de Uso e 4 artigos de SEO no banco de dados?"') : ""}</div>${table(
                 ["Título", "Estado", "Ações"],
                 rows.map((r) => [
                     esc(r.title),
@@ -1298,6 +1306,34 @@ async function saveContent(c) {
     });
     return redirect(c, "/admin/conteudos?type=" + item.type);
 }
+app.post("/admin/conteudos/sincronizar", async (c) => {
+    authorize(c, "administration");
+    const sql = db(c);
+    const officialServices = [
+        ["contabilidade-empresarial", "Contabilidade Empresarial", "Organização contábil completa para entender os números e apoiar as decisões da sua empresa.", "Escrituração contábil, balancetes, DRE gerencial e conformidade legal completa.", "/images/cotech-abrir-empresa.jpg", 10],
+        ["abertura-e-regularizacao-de-empresas", "Abertura e Regularização de Empresas", "Abertura ágil de empresas, regularização cadastral, emissão de alvarás e alterações contratuais sem burocracia.", "Legalização completa na Receita Federal, Junta Comercial e Prefeitura.", "/images/cotech-abrir-empresa.jpg", 20],
+        ["fiscal-e-tributario", "Fiscal e Tributário", "Apuração rigorosa de tributos federais, estaduais e municipais, obrigações SPED e conformidade fiscal preventiva.", "Gestão fiscal e tributária com auditoria de notas, SPED e monitoramento no e-CAC.", "/images/planejamento.jpeg", 30],
+        ["departamento-pessoal-rh", "Folha de Pagamento e Departamento Pessoal", "Gestão completa de folha de pagamento, admissões, rescisões, eSocial e FGTS Digital.", "Folha de pagamento, pró-labore, férias, 13º salário, rescisões e eventos de SST no eSocial.", "/images/contadores.jpeg", 40],
+        ["servicos-para-pessoa-fisica", "Imposto de Renda Pessoa Física e Jurídica", "Declaração de IRPF, apuração de IRPJ/CSLL, Carnê-Leão, ganho de capital e prevenção de malha fina.", "Atendimento completo em Imposto de Renda Pessoa Física e Jurídica com segurança fiscal.", "/images/contabilidade.jpeg", 50],
+        ["planejamento-tributario", "Planejamento Tributário", "Elisão fiscal 100% legal, comparativo entre regimes, Fator R, recuperação de créditos e Reforma Tributária.", "Estudo comparativo entre Simples Nacional, Lucro Presumido e Lucro Real.", "/images/planejamento.jpeg", 60],
+        ["consultoria-tributaria-e-financeira", "Consultoria Financeira e Empresarial", "Gestão financeira, fluxo de caixa, DRE gerencial, precificação e consultoria estratégica.", "Consultoria financeira e empresarial para aumentar rentabilidade e previsibilidade.", "/images/planejamento.jpeg", 70],
+        ["servicos-para-mei", "MEI e Simples Nacional", "Abertura, DASN-SIMEI, parcelamento de débitos, gestão do Simples Nacional e migração de MEI para ME.", "Assessoria sob medida para MEI e empresas optantes pelo Simples Nacional.", "/images/guia-abrir-cnpj.jpg", 80],
+    ];
+    await sql.begin(async (tx) => {
+        for (const [slug, title, summary, bodyText, image, sort] of officialServices) {
+            await tx`INSERT INTO cotech.contents (type,title,slug,summary,body,image,active,published_at,sort,created_at,updated_at) VALUES ('service',${title},${slug},${summary},${bodyText},${image},true,now(),${sort},now(),now()) ON CONFLICT (slug) DO UPDATE SET title=excluded.title,summary=excluded.summary,body=excluded.body,image=excluded.image,active=true,sort=excluded.sort,updated_at=now()`;
+        }
+        await tx`UPDATE cotech.contents SET active=false,updated_at=now() WHERE type='service' AND slug IN ('planejamento-e-gestao','consultoria-empresarial')`;
+        for (const [slug, p] of Object.entries(FALLBACK_PAGES)) {
+            await tx`INSERT INTO cotech.contents (type,title,slug,summary,body,seo_title,meta_description,active,published_at,sort,created_at,updated_at) VALUES ('page',${p.title},${slug},${p.summary},${p.body},${p.seo_title},${p.meta_description},true,now(),90,now(),now()) ON CONFLICT (slug) DO UPDATE SET title=excluded.title,summary=excluded.summary,body=excluded.body,active=true,updated_at=now()`;
+        }
+        for (const [slug, post] of Object.entries(FALLBACK_POSTS)) {
+            await tx`INSERT INTO cotech.contents (type,title,slug,category,summary,body,image,seo_title,meta_description,active,published_at,sort,created_at,updated_at) VALUES ('post',${post.title},${slug},${post.category},${post.summary},${post.body},${post.image},${post.seo_title},${post.meta_description},true,now(),10,now(),now()) ON CONFLICT (slug) DO UPDATE SET title=excluded.title,category=excluded.category,summary=excluded.summary,body=excluded.body,image=excluded.image,active=true,updated_at=now()`;
+        }
+        await audit(tx, c, "synced_catalog", "content");
+    });
+    return redirect(c, "/admin/conteudos?type=service", "saved");
+});
 app.post("/admin/conteudos", saveContent);
 app.post("/admin/conteudos/:id", saveContent);
 const settingsFields = {
