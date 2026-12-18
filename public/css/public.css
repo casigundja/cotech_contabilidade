@@ -2271,25 +2271,26 @@
 
 .value-line>span {
   flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  background: rgba(238, 0, 59, 0.08);
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: transparent;
   color: var(--accent);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 800;
-  display: grid;
-  place-items: center;
-  padding-top: 0;
-  border: 1px solid rgba(238, 0, 59, 0.15);
-  transition: all 0.22s ease;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 0 0;
+  border: none;
+  box-shadow: none;
+  transition: color 0.22s ease;
 }
 
 .value-line:hover>span {
-  background: var(--accent);
-  color: #ffffff;
-  border-color: var(--accent);
-  transform: scale(1.05);
+  background: transparent;
+  color: var(--accent);
+  border: none;
+  transform: none;
 }
 
 .value-line h3 {
@@ -2796,13 +2797,15 @@
 
 .insight-tag,
 .insight-meta>span:first-child {
-  background: #fff1f2;
+  background: transparent;
   color: var(--accent);
   font-size: 10px;
   font-weight: 850;
   letter-spacing: 0.8px;
-  padding: 4px 10px;
-  border-radius: 6px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
   text-transform: uppercase;
   white-space: nowrap;
 }

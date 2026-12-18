@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#162238">
 <title>@yield('title', 'Cotech — O futuro em suas mãos')</title>
 <meta name="description" content="@yield('description', 'Contabilidade, consultoria e soluções para o crescimento do seu negócio. Conheça a Cotech e solicite uma proposta.')">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=25"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=25"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=25"><link rel="shortcut icon" href="/favicon.ico?v=25"><link rel="stylesheet" href="/css/site.css?v=25"><link rel="stylesheet" href="/css/public.css?v=25"><script src="/js/site.js?v=25" defer></script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=26"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=26"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=26"><link rel="shortcut icon" href="/favicon.ico?v=26"><link rel="stylesheet" href="/css/site.css?v=26"><link rel="stylesheet" href="/css/public.css?v=26"><script src="/js/site.js?v=26" defer></script>
 </head>
 <body class="public-site">
 <a class="skip" href="#main">Ir para o conteúdo</a><div class="scroll-progress" aria-hidden="true"></div>
