@@ -263,8 +263,12 @@ app.get("/servicos", async (c) => {
 });
 app.get("/blog", async (c) => {
     const sql = db(c),
-        items =
+        dbItems =
             await sql`SELECT * FROM cotech.contents WHERE type='post' AND ${published(sql)} ORDER BY sort,id LIMIT 12 OFFSET ${(page(c) - 1) * 12}`;
+    const existingSlugs = new Set(dbItems.map((x) => x.slug));
+    const items = page(c) === 1
+        ? [...Object.values(FALLBACK_POSTS).filter((p) => !existingSlugs.has(p.slug)), ...dbItems]
+        : dbItems;
     return c.html(
         layout(
             c,
@@ -362,6 +366,57 @@ app.get("/servicos/servicos-para-meia", (c) =>
     c.redirect("/servicos/servicos-para-mei", 301),
 );
 
+const FALLBACK_POSTS = {
+    "fator-r-na-pratica-simples-nacional": {
+        id: 101,
+        slug: "fator-r-na-pratica-simples-nacional",
+        title: "Fator R na prática: como reduzir o Simples Nacional de 15,5% para 6%",
+        category: "Planejamento Tributário",
+        summary: "Entenda a regra dos 28% de folha de pagamento no Simples Nacional e como a elisão fiscal legal reduz a carga tributária de prestadores de serviços.",
+        body: "O Fator R é um cálculo mensal baseado nos últimos 12 meses (RBT12) que divide o total de gastos com folha de pagamento (salários, pró-labore, INSS patronal e FGTS) pela receita bruta acumulada.\n\nQuando o resultado é igual ou superior a 28%, atividades intelectuais como TI, engenharia, arquitetura, saúde, psicologia e consultoria deixam o Anexo V (alíquota inicial de 15,5%) e passam a ser tributadas pelo Anexo III (alíquota inicial de 6%).\n\nPara aplicar o Fator R com segurança, é fundamental acompanhar o acumulado mensal junto ao contador, ajustar o pró-labore dentro da legislação previdenciária e manter o eSocial e o PGDAS-D rigorosamente em dia.",
+        image: "/images/planejamento.jpeg",
+        published_at: "2026-12-18T10:00:00Z",
+        seo_title: "Fator R na Prática: Simples Nacional de 15,5% para 6% | Cotech",
+        meta_description: "Entenda a regra dos 28% do Fator R no Simples Nacional e como reduzir impostos legalmente."
+    },
+    "reforma-tributaria-ibs-cbs-servicos": {
+        id: 102,
+        slug: "reforma-tributaria-ibs-cbs-servicos",
+        title: "Reforma Tributária (IBS e CBS): o que muda para prestadores de serviços",
+        category: "Reforma Tributária",
+        summary: "Veja como funciona o IVA Dual da EC 132/2023, o período de transição 2026–2033 e os redutores de 30% e 60% para profissões regulamentadas.",
+        body: "A Emenda Constitucional nº 132/2023 substitui cinco tributos (PIS, COFINS, IPI, ICMS e ISS) pelo IVA Dual, composto pela CBS (federal) e pelo IBS (estadual e municipal).\n\nPara prestadores de serviços no Simples Nacional, o regime continua existindo, mas surge a possibilidade estratégica de recolher IBS e CBS por fora para transferir crédito tributário integral aos clientes PJ (B2B).\n\nAlém disso, profissões regulamentadas (como engenharia, advocacia e arquitetura) contam com redutor de 30% na alíquota, e serviços de saúde com redutor de 60%, enquanto exportações de serviços possuem imunidade (alíquota zero). Organize suas notas e despesas desde já com a Cotech.",
+        image: "/images/cotech-abrir-empresa.jpg",
+        published_at: "2026-12-18T09:00:00Z",
+        seo_title: "Reforma Tributária (IBS e CBS) para Serviços | Cotech",
+        meta_description: "Entenda o IVA Dual, a transição 2026–2033 e os redutores para prestadores de serviços."
+    },
+    "desenquadramento-mei-para-me-regra-20": {
+        id: 103,
+        slug: "desenquadramento-mei-para-me-regra-20",
+        title: "Desenquadramento MEI para ME: entenda a regra dos 20% e evite multas",
+        category: "MEI e Simples Nacional",
+        summary: "Saiba exatamente o que acontece quando o MEI ultrapassa R$ 81.000 no ano e como fazer a migração planejada para Microempresa no Simples Nacional.",
+        body: "Pela Lei Complementar nº 123/2006 (art. 18-A), o limite anual de faturamento do MEI é de R$ 81.000,00 (proporcional no ano de abertura).\n\nSe o excesso for de até 20% (entre R$ 81.000,01 e R$ 97.200,00), o empreendedor recolhe um DAS complementar sobre o valor excedente e passa para Microempresa (ME) em 1º de janeiro do ano seguinte.\n\nPorém, se o faturamento ultrapassar 20% (acima de R$ 97.200,00), o desenquadramento retroage a janeiro do próprio ano, exigindo recálculo de todos os meses no Simples Nacional com juros e multa. O acompanhamento mensal evita esse passivo.",
+        image: "/images/guia-abrir-cnpj.jpg",
+        published_at: "2026-12-18T08:00:00Z",
+        seo_title: "Desenquadramento MEI para ME: Regra dos 20% | Cotech",
+        meta_description: "Entenda o limite de R$ 81 mil do MEI, a regra dos 20% da LC 123/2006 e como migrar para ME sem multas."
+    },
+    "malha-fina-irpf-como-evitar-regularizar": {
+        id: 104,
+        slug: "malha-fina-irpf-como-evitar-regularizar",
+        title: "Malha fina no IRPF: 7 erros comuns e como regularizar com segurança",
+        category: "Imposto de Renda",
+        summary: "Conheça as divergências que mais retêm declarações de Imposto de Renda na Receita Federal e saiba como retificar pendências no e-CAC.",
+        body: "A malha fina ocorre quando os dados declarados no IRPF divergem das informações enviadas por empresas, bancos, planos de saúde e cartórios à Receita Federal.\n\nOs 7 erros mais frequentes são: 1) omitir rendimentos de dependentes ou de segundo emprego; 2) lançar despesas médicas sem recibo válido; 3) esquecer rendimentos de aluguéis ou Carnê-Leão; 4) erro na apuração de ganho de capital ou bolsa de valores; 5) informar pró-labore e distribuição de lucros sem respaldo contábil; 6) confundir PGBL com VGBL; 7) não acompanhar o extrato no e-CAC.\n\nCaso sua declaração fique retida, nossa equipe analisa a pendência, providencia a retificação correta ou organiza os documentos comprobatórios para liberação rápida.",
+        image: "/images/contabilidade.jpeg",
+        published_at: "2026-12-18T07:00:00Z",
+        seo_title: "Malha Fina no IRPF: 7 Erros Comuns e Como Regularizar | Cotech",
+        meta_description: "Veja os 7 erros que levam à malha fina do Imposto de Renda e como regularizar no e-CAC."
+    }
+};
+
 const FALLBACK_PAGES = {
     "termos-de-uso": {
         id: 99,
@@ -405,6 +460,10 @@ for (const [path, type] of [
         }
         if (!item && type === "page" && FALLBACK_PAGES[slug]) {
             item = FALLBACK_PAGES[slug];
+            isFallback = true;
+        }
+        if (!item && type === "post" && FALLBACK_POSTS[slug]) {
+            item = FALLBACK_POSTS[slug];
             isFallback = true;
         }
         requireRow(item);
@@ -553,6 +612,8 @@ app.get("/sitemap.xml", async (c) => {
         "/trocar-de-contador",
         "/consulta-cnae",
         "/calendario-fiscal",
+        "/pagina/termos-de-uso",
+        ...Object.keys(FALLBACK_POSTS).map((slug) => "/blog/" + slug),
         ...rows.map(
             (x) =>
                 ({ service: "/servicos/", post: "/blog/", page: "/pagina/" })[
@@ -1025,16 +1086,27 @@ app.get("/admin/clientes", async (c) => {
             c,
             "Clientes",
             `<h1>Clientes</h1><form class="filters">${input("q", "Buscar cliente", q)}<button>Buscar</button></form>${table(
-                ["Nome", "Telefone", "E-mail", "Empresa"],
+                ["Nome", "Telefone", "E-mail", "Empresa", "Ações"],
                 rows.map((r) => [
                     esc(r.name),
                     esc(r.phone),
                     esc(r.email),
                     esc(r.company),
+                    `<a class="text-link" href="/admin/clientes/${r.id}/contrato" target="_blank" rel="noopener">Contrato (PDF) ↗</a>`,
                 ]),
             )}${pager(c, rows.length)}<details class="card"><summary>Cadastrar cliente</summary>${form(c, "/admin/clientes", `<div class="form-grid">${input("name", "Nome", "", "text", 'required maxlength="150"')}${input("phone", "Telefone", "", "tel", 'required maxlength="30"')}${input("email", "E-mail", "", "email")}${input("company", "Empresa")}${input("document", "Documento")}${input("city", "Cidade")}${select("type", "Tipo", { individual: "Pessoa física", company: "Empresa" })}${textarea("address", "Endereço")}${textarea("notes", "Observações")}</div><button>Cadastrar cliente</button>`)}</details>`,
             true,
         ),
+    );
+});
+app.get("/admin/clientes/:id/contrato", async (c) => {
+    authorize(c, "commercial");
+    const sql = db(c),
+        [customer] = await sql`SELECT * FROM cotech.customers WHERE id=${id(c)}`;
+    requireRow(customer);
+    await audit(sql, c, "viewed_contract", "customer", customer.id);
+    return c.html(
+        `<!doctype html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Contrato Contábil — ${esc(customer.company || customer.name)}</title><style>body{font:14px/1.7 system-ui,sans-serif;color:#0f172a;max-width:820px;margin:32px auto;padding:0 24px 60px}.toolbar{display:flex;justify-content:space-between;padding:14px 18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:28px}.toolbar button,.toolbar a{padding:9px 16px;border-radius:8px;font-weight:600;font-size:13px;text-decoration:none;cursor:pointer}.btn-p{background:#162238;color:#fff;border:0}.btn-b{background:#fff;color:#162238;border:1px solid #cbd5e1}h1{font-size:20px;text-align:center;text-transform:uppercase;border-bottom:2px solid #162238;padding-bottom:12px}h2{font-size:14px;text-transform:uppercase;margin:22px 0 8px;color:#162238}p{text-align:justify}.sig{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:56px;text-align:center}.sig div{border-top:1px solid #334155;padding-top:8px;font-size:12.5px}@media print{.toolbar{display:none}}</style></head><body><div class="toolbar"><a class="btn-b" href="/admin/clientes">← Voltar</a><button class="btn-p" onclick="window.print()">Imprimir / Salvar PDF</button></div><h1>Contrato de Prestação de Serviços Contábeis</h1><p><strong>CONTRATADA:</strong> <strong>COTECH - CONTABILIDADE E TECNOLOGIA LTDA</strong> (COTECHDIGITAL ASSESSORIA CONTÁBIL), CNPJ <strong>49.550.773/0001-30</strong>, Rua Nelson Pereira Bueno, 405, Vila São Francisco, Hortolândia/SP, CEP 13184-235.</p><p><strong>CONTRATANTE:</strong> <strong>${esc(customer.company || customer.name)}</strong>, representada por <strong>${esc(customer.name)}</strong>, CPF/CNPJ <strong>${esc(customer.document || "____________________")}</strong>, telefone ${esc(customer.phone)}, e-mail ${esc(customer.email || "____________________")}.</p><h2>Cláusula 1ª — Objeto</h2><p>Prestação de serviços de contabilidade empresarial, escrituração fiscal e tributária, obrigações acessórias e rotinas acordadas em proposta, em conformidade com as normas do CFC e NBC PG 01.</p><h2>Cláusula 2ª — Proteção de Dados (LGPD)</h2><p>Tratamento de dados em conformidade com a Lei 13.709/2018. Canal DPO: privacidade@cotechcontabilidade.com.br.</p><h2>Cláusula 3ª — Foro</h2><p>Fica eleito o Foro da Comarca de Hortolândia/SP.</p><div class="sig"><div><strong>COTECH - CONTABILIDADE E TECNOLOGIA LTDA</strong><br>CNPJ 49.550.773/0001-30</div><div><strong>${esc(customer.company || customer.name)}</strong><br>CONTRATANTE</div></div></body></html>`
     );
 });
 app.post("/admin/clientes", async (c) => {

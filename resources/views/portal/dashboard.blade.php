@@ -34,10 +34,25 @@
 
         <div class="stats">
             <div class="card stat"><span>Documentos disponíveis</span><strong>{{ $documents->total() }}</strong></div>
-            <div class="card stat"><span>Solicitações em acompanhamento</span><strong>{{ $requests->count() }}</strong></div>
+            <div class="card stat"><span>Certidões (CND) no portal</span><strong>{{ $customer->documents()->where('category','Certidões / CND')->count() }}</strong></div>
+            <div class="card stat"><span>Solicitações em andamento</span><strong>{{ $requests->count() }}</strong></div>
             <div class="card stat"><span>Documento fiscal</span><strong style="font-size:18px;margin-top:8px">{{ $customer->document ?: 'Não informado' }}</strong></div>
-            <div class="card stat"><span>Cidade</span><strong style="font-size:18px;margin-top:8px">{{ $customer->city ?: '—' }}</strong></div>
         </div>
+
+        <section class="card" style="margin-bottom:24px">
+            <div class="row">
+                <div>
+                    <h3 style="margin-bottom:4px">Monitoramento de Certidões Negativas (CND)</h3>
+                    <p class="small muted" style="margin:0">Consulte suas certidões arquivadas abaixo ou acesse os portais oficiais para conferência instantânea.</p>
+                </div>
+                <div class="actions" style="margin:0">
+                    <a class="button secondary" href="/portal?category={{ urlencode('Certidões / CND') }}">Ver minhas CNDs</a>
+                    <a class="button secondary" href="https://solucoes.receita.fazenda.gov.br/Servicos/certidaointernet/PJ/Emitir" target="_blank" rel="noopener">CND Federal ↗</a>
+                    <a class="button secondary" href="https://consulta-crf.caixa.gov.br/consultacrf/pages/consultaEmpregador.jsf" target="_blank" rel="noopener">CRF FGTS ↗</a>
+                    <a class="button secondary" href="https://cndt-certidao.tst.jus.br/inicio.faces" target="_blank" rel="noopener">CNDT TST ↗</a>
+                </div>
+            </div>
+        </section>
 
         <nav class="tabs" aria-label="Categorias de documentos">
             <a href="/portal" class="{{ !$activeCategory ? 'active' : '' }}">Todos</a>

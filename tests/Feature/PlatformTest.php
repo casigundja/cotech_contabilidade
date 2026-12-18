@@ -238,6 +238,10 @@ class PlatformTest extends TestCase
             '/servicos/servicos-para-mei',
             '/servicos/abertura-de-cnpj',
             '/pagina/termos-de-uso',
+            '/blog/fator-r-na-pratica-simples-nacional',
+            '/blog/reforma-tributaria-ibs-cbs-servicos',
+            '/blog/desenquadramento-mei-para-me-regra-20',
+            '/blog/malha-fina-irpf-como-evitar-regularizar',
         ] as $path) {
             $this->get($path)->assertOk();
         }
@@ -287,6 +291,13 @@ class PlatformTest extends TestCase
 
         $doc = \App\Models\CustomerDocument::firstOrFail();
         Storage::disk('local')->assertExists($doc->path);
+
+        // Contrato contábil gerado com CNPJ da Cotech
+        $this->actingAs($admin)
+            ->get('/admin/clientes/'.$customerA->id.'/contrato')
+            ->assertOk()
+            ->assertSee('49.550.773/0001-30')
+            ->assertSee('Empresa Alpha');
 
         // Logout admin e login como cliente A
         $this->post('/logout');

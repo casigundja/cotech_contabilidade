@@ -38,6 +38,11 @@ class AdminController extends Controller {
   Company::audit('created','portal_user',$user->id);
   return back()->with('success','Acesso ao Portal do Cliente criado para '.$user->email.'.');
  }
+ public function customerContract(Customer $customer) {
+  Gate::authorize('commercial');
+  Company::audit('viewed_contract','customer',$customer->id);
+  return view('admin.contract',compact('customer'));
+ }
  public function requests() { Gate::authorize('commercial'); return view('admin.requests',['requests'=>DB::table('service_requests')->join('customers','customers.id','=','service_requests.customer_id')->select('service_requests.*','customers.name')->latest('service_requests.created_at')->paginate(20)]); }
  public function requestUpdate(Request $r,int $id) { Gate::authorize('commercial'); $data=$r->validate(['status'=>'required|in:Aberta,Em atendimento,Concluída,Cancelada']); abort_unless(DB::table('service_requests')->where('id',$id)->exists(),404); DB::table('service_requests')->where('id',$id)->update($data+['updated_at'=>now()]); Company::audit('updated','service_request',$id); return back()->with('success','Solicitação atualizada.'); }
  public function settings() { Gate::authorize('administration'); return view('admin.settings',['settings'=>Company::all(),'users'=>User::all(),'stages'=>LeadStatus::orderBy('sort')->get(),'logs'=>DB::table('audit_logs')->latest()->limit(30)->get()]); }

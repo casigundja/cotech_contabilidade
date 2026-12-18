@@ -106,22 +106,22 @@
                 A Cotech é um escritório de contabilidade digital que oferece praticidade, transparência e economia para empreendedores. Unimos a proximidade dos nossos especialistas à tecnologia para simplificar a rotina contábil de micro e pequenas empresas.
             </p>
 
-            <h4 class="footer-company-name">Cotech Escritório de Contabilidade</h4>
+            <h4 class="footer-company-name">COTECH - CONTABILIDADE E TECNOLOGIA LTDA</h4>
 
             <div class="footer-addresses-grid">
                 <div class="footer-address-block">
-                    <strong>SÃO PAULO:</strong>
-                    <span>Atendimento corporativo e digital em todo o estado de São Paulo e território nacional.</span>
+                    <strong>SEDE — HORTOLÂNDIA / SP:</strong>
+                    <span>Rua Nelson Pereira Bueno, 405 — Vila São Francisco, Hortolândia/SP · CEP 13184-235 · Atendimento digital em todo o Brasil.</span>
                 </div>
                 <div class="footer-address-block">
-                    <strong>CAMPINAS & INTERIOR:</strong>
-                    <span>{{ $company['phone'] ?? '(19) 98153-0690' }} | {{ $company['email'] ?? 'comercial@cotechcontabilidade.com.br' }}</span>
+                    <strong>ATENDIMENTO &amp; DPO (LGPD):</strong>
+                    <span>{{ $company['phone'] ?? '(19) 98153-0690' }} | {{ $company['email'] ?? 'comercial@cotechcontabilidade.com.br' }} | DPO: privacidade@cotechcontabilidade.com.br</span>
                 </div>
             </div>
 
             <div class="footer-crc-info" id="crc">
-                <span>- Conselho Regional de Contabilidade: CRC Ativo & Regularizado</span>
-                <span>- Responsável Técnico: Contabilidade habilitada conforme normas do CFC / CRC</span>
+                <span>- CNPJ: 49.550.773/0001-30 · COTECHDIGITAL ASSESSORIA CONTÁBIL (Situação Ativa)</span>
+                <span>- Conselho Regional de Contabilidade: CRC Ativo &amp; Regularizado · Conformidade NBC PG 01 (CFC)</span>
             </div>
         </div>
     </div>
